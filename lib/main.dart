@@ -189,15 +189,12 @@ class MyApp extends StatelessWidget {
                       ((route.arguments as List?)?.firstOrNull) ?? false;
                 } catch (e) {}
                 return MaterialPageRoute(
-                  builder: (context) => CFutureBuilder(
-                    future: DalPathUtils.handleUri(
-                      Uri.tryParse(route.name ?? ''),
+                  builder: (context) => CFutureBuilder<Widget>(
+                    future: DalPathUtils.resolveRoute(
+                      route.name,
+                      fromExistingScreen: fromExistingScreen,
                     ),
-                    done: (snapshot) => fromExistingScreen
-                        ? snapshot.data
-                        : OpenScreen(
-                            loadWidget: snapshot.data,
-                          ),
+                    done: (snapshot) => snapshot.data!,
                     loadingChild: loadingStartup,
                   ),
                 );
