@@ -1,3 +1,5 @@
+import 'package:dailyanimelist/util/episode_alert_planner.dart';
+import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
@@ -139,6 +141,7 @@ class NotificationService {
   void scheduledNotifcation() async {
     var validMyListStatus = ["watching", "plan_to_watch"];
     var nowDate = DateTime.now();
+    await _clearLegacyRepeatingAlerts();
     if (user.pref.notifPref.daySubscribed != null) {
       if (nowDate.difference(user.pref.notifPref.daySubscribed!).inDays < 1) {
         return;
@@ -153,7 +156,8 @@ class NotificationService {
             "my_list_status",
             "broadcast",
             "status",
-            'alternative_titles'
+            'alternative_titles',
+            'num_episodes'
           ],
           sortType: SortType.AnimeScore,
           fromCache: true,
@@ -179,6 +183,7 @@ class NotificationService {
           continue;
         }
         if (!validMyListStatus.contains(myListStatus.status)) {
+          await _cancelAlertsFor(node.id!);
           continue;
         }
         if (myListStatus.status!.equals("watching")) {
@@ -213,6 +218,10 @@ class NotificationService {
           );
         } else {
           logDal("No schedule data for ${node.title}");
+          if (scheduleData.isNotEmpty &&
+              (node.status?.equals('finished_airing') ?? false)) {
+            await _cancelAlertsFor(node.id!);
+          }
         }
       }
     }
@@ -229,19 +238,58 @@ class NotificationService {
     String body,
     NotificationChannel channel,
   ) {
-    String title = "Ep: ${scheduleData.episode} of ${node.title} is out!";
-
-    var nextDate =
+    final nextDate =
         DateTime.fromMillisecondsSinceEpoch(scheduleData.timestamp! * 1000);
-
-    showNotification(
-      serviceId: 21,
-      title: title,
-      body: body,
-      node: node,
-      exactDate: nextDate,
-      channel: channel,
+    final alerts = planEpisodeAlerts(
+      nextEpisode: scheduleData.episode ?? 1,
+      nextAirDate: nextDate,
+      now: nowDate,
+      totalEpisodes: node.numEpisodes,
+      horizon: Platform.isLinux ? 1 : _alertHorizon,
     );
+    for (final alert in alerts) {
+      showNotification(
+        serviceId: 21,
+        index: alert.index,
+        episode: alert.episode,
+        title: "Ep: ${alert.episode} of ${node.title} is out!",
+        body: body,
+        node: node,
+        exactDate: alert.date,
+        channel: channel,
+      );
+    }
+  }
+
+  static const _alertHorizon = 4;
+
+  static int _notificationId(int serviceId, int nodeId, int index) =>
+      serviceId * 1000000 + nodeId * 10 + index;
+
+  Future<void> _cancelAlertsFor(int nodeId) async {
+    if (Platform.isLinux) return;
+    for (var i = 0; i < _alertHorizon; i++) {
+      try {
+        await flutterLocalNotificationsPlugin.cancel(
+          id: _notificationId(21, nodeId, i),
+        );
+      } catch (e) {
+        logDal(e);
+      }
+    }
+  }
+
+  Future<void> _clearLegacyRepeatingAlerts() async {
+    if (Platform.isLinux) return;
+    const key = 'episodeAlertsV2';
+    try {
+      if (await CacheManager.instance.getValue(key) != null) return;
+      await flutterLocalNotificationsPlugin.cancelAll();
+      await CacheManager.instance.setValue(key, '1');
+      user.pref.notifPref.daySubscribed = null;
+    } catch (e) {
+      logDal(e);
+    }
   }
 
   static final iconPath =
@@ -250,6 +298,7 @@ class NotificationService {
   void showNotification({
     int episode = 1,
     int serviceId = 21,
+    int index = 0,
     Node? node,
     String? title,
     String? body,
@@ -266,7 +315,7 @@ class NotificationService {
     }
 
     logDal(
-        "${serviceId * 100 + node!.id!} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
+        "${_notificationId(serviceId, node!.id!, index)} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
 
     String? imagePath;
     FilePathAndroidBitmap? largeIconBitmap;
@@ -305,7 +354,7 @@ class NotificationService {
         }
       } else {
         await flutterLocalNotificationsPlugin.zonedSchedule(
-          id: serviceId * 100 + node.id!,
+          id: _notificationId(serviceId, node.id!, index),
           title: _replaceTags(title) ??
               "DailyAnimeList - ${S.current.Episode_Reminder}",
           body: _replaceTags(body) ??
@@ -327,7 +376,6 @@ class NotificationService {
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           payload: jsonEncode(node.toJson()),
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
       }
     } catch (e) {
