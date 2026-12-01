@@ -391,11 +391,15 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     results = searchResult?.data ?? [];
   }
 
+  int _searchId = 0;
+
   Future<void> startSearch(String query,
       {bool isSpecialQuery = false, bool fromCache = true}) async {
     if (stage == SearchStage.started) {
       return;
     }
+    final searchId = ++_searchId;
+    bool isStale() => searchId != _searchId;
     if (fromCache && user.status == AuthStatus.AUTHENTICATED) {
       fromCache = false;
     }
@@ -422,13 +426,19 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
 
     try {
       if (query.startsWith("#")) {
-        if (!await startSpecialSearch(query.replaceFirst("#", ""))) {
+        final specialStarted =
+            await startSpecialSearch(query.replaceFirst("#", ""));
+        if (isStale()) return;
+        if (!specialStarted) {
           stage = SearchStage.notstarted;
           return;
         }
       } else {
+        SearchResult? fetched;
         if (category.equals("all")) {
-          searchResult = await MalApi.searchAllCategories(query);
+          final allResult = await MalApi.searchAllCategories(query);
+          if (isStale()) return;
+          searchResult = allResult;
           generateAllSectionList();
           if (mounted)
             setState(() {
@@ -437,25 +447,25 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
           startAnimation();
           return;
         } else if (category.equals("forum")) {
-          searchResult = await MalForum.getForumTopics(
+          fetched = await MalForum.getForumTopics(
               q: query,
               fromCache: fromCache,
               limit: 31,
               filters: _filterOutputs);
         } else if (category.equals("club")) {
-          searchResult = await MalApi.searchClubs(query);
+          fetched = await MalApi.searchClubs(query);
         } else if (category.equals("user")) {
-          searchResult =
+          fetched =
               await MalUser.searchUser(query, filters: _filterOutputs);
-          handleUserSearchResult(query, searchResult);
+          handleUserSearchResult(query, fetched);
         } else if (["featured", "news"].contains(category)) {
-          searchResult = await DalApi.i.searchFeaturedArticles(
+          fetched = await DalApi.i.searchFeaturedArticles(
             query: query,
             category: category,
             tag: _filterOutputs['tags']?.value,
           );
         } else if (category.equals('interest_stack')) {
-          searchResult = await DalApi.i.searchInterestStacks(
+          fetched = await DalApi.i.searchInterestStacks(
             query: query,
             type: _filterOutputs['type']?.apiValues?.elementAt(
                 (_filterOutputs['type']
@@ -464,16 +474,16 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
           );
         } else if (_filterOutputs.isNotEmpty ||
             jikanSearchTypes.contains(category)) {
-          searchResult = await JikanHelper.jikanSearch(query,
+          fetched = await JikanHelper.jikanSearch(query,
               category: jikanTypeConv[category] ?? category,
               fromCache: true,
               filters: _filterOutputs);
         } else {
           if (int.tryParse(query) != null) {
-            searchResult =
+            fetched =
                 await MalApi.searchById(int.tryParse(query)!, category);
           } else {
-            searchResult = await MalApi.searchForContent(query,
+            fetched = await MalApi.searchForContent(query,
                 category: category,
                 fromCache: fromCache,
                 limit: 31,
@@ -482,16 +492,19 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                 ]);
           }
         }
-        if (stage != SearchStage.started) {
+        if (isStale() || stage != SearchStage.started) {
           return;
         }
+        searchResult = fetched;
         results = searchResult?.data ?? [];
       }
     } catch (e) {
+      if (isStale()) return;
       showToast(S.current.Couldnt_connect_network);
       logDal(e);
     }
 
+    if (isStale()) return;
     if (searchResult?.data != null && searchResult!.data!.isNotEmpty) {
       stage = SearchStage.loaded;
     } else {
