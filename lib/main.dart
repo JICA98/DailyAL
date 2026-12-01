@@ -9,6 +9,7 @@ import 'package:dailyanimelist/screens/homescreen.dart';
 import 'package:dailyanimelist/screens/openscreen.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/app_scroll_behavior.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dailyanimelist/util/linux_desktop_helper.dart';
@@ -166,6 +167,7 @@ class MyApp extends StatelessWidget {
                 useMaterial3: true,
                 fontFamily: user.pref.preferredFont,
               ),
+              scrollBehavior: const AppScrollBehavior(),
               title: 'DailyAL',
               localizationsDelegates: [
                 GlobalMaterialLocalizations.delegate,
