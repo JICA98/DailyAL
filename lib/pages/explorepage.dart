@@ -395,7 +395,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 SB.w20,
                 if (!isAnime)
                   ShadowButton(
-                    onPressed: onAnimePressed,
+                    onPressed: onMangaPressed,
                     child: Text('Manga'),
                     padding: EdgeInsets.symmetric(horizontal: 30, vertical: 4),
                   )
