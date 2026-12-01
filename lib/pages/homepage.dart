@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
 import 'dart:async';
 
 import 'package:dailyanimelist/api/auth/auth.dart';
@@ -184,7 +185,7 @@ class _HomePageState extends State<HomePage> {
           child: NestedScrollView(
             controller: scrollController,
             headerSliverBuilder: (_, __) => [_buildAppBar(isTablet)],
-            body: RefreshIndicator(
+            body: AppRefreshIndicator(
               onRefresh: () async {
                 setRefKey();
                 if (mounted) setState(() {});
