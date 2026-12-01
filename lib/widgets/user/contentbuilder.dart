@@ -90,6 +90,13 @@ class _UserContentBuilderState extends State<UserContentBuilder>
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    _searchNode.dispose();
+    super.dispose();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_sortFilterDisplay == null) {

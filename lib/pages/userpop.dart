@@ -90,6 +90,15 @@ class _UserPopSlideOpenPageState extends State<UserPopSlideOpenPage> {
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _draggableScrollableController.dispose();
+    _fullScreenScrollController.dispose();
+    _pageController.dispose();
+    _pageListner.dispose();
+    super.dispose();
+  }
+
   Future<UserProf?> _getUserProfileFuture() async {
     if (widget.isSelf) {
       return UserProfService.i.userProf;

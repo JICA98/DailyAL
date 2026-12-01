@@ -208,7 +208,23 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
     }
   }
 
+  bool _controllersCreated = false;
+
   reset() {
+    if (_controllersCreated) {
+      final stale = [
+        episodeController,
+        chapterController,
+        volumesController,
+        privateNoteController,
+      ];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final controller in stale) {
+          controller.dispose();
+        }
+      });
+    }
+    _controllersCreated = true;
     episodeController = new TextEditingController(text: "0");
     chapterController = new TextEditingController(text: "0");
     volumesController = new TextEditingController(text: "0");

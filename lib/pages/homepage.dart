@@ -65,6 +65,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     user.removeListener(_userListener);
+    scrollController.dispose();
+    bodyHeaderController.dispose();
     super.dispose();
   }
 

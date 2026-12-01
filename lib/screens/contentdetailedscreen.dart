@@ -173,6 +173,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     isAnime = widget.category.equals("anime");
     titleLang = user.pref.preferredAnimeTitle;
     _autoScrollController = AutoScrollController();
+    _autoScrollController?.addListener(_syncTabWithScroll);
     _addFabListener();
     Future.delayed(Duration.zero).then((_) {
       getPageContent();
@@ -301,18 +302,24 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
             : [];
     visibleTabSections =
         visibleSections.where((e) => e.isTab).map((e) => e.title).toList();
+    final previousTabController = _tabController;
     _tabController = TabController(
         length: visibleTabSections.length, vsync: this, initialIndex: 0);
+    if (previousTabController != null) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => previousTabController.dispose());
+    }
     _globalKeys = List.generate(
       visibleSections.length,
       (index) => GlobalKey(debugLabel: index.toString()),
     );
-    _autoScrollController?.addListener(() {
-      if (_tabController != null) {
-        _tabController!.index = _getCenterItemIndex();
-      }
-    });
     if (mounted) setState(() {});
+  }
+
+  void _syncTabWithScroll() {
+    if (_tabController != null) {
+      _tabController!.index = _getCenterItemIndex();
+    }
   }
 
   setStatus() {
@@ -328,8 +335,10 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   @override
   void dispose() {
     super.dispose();
+    _autoScrollController?.removeListener(_syncTabWithScroll);
     _autoScrollController?.dispose();
     _tabController?.dispose();
+    bodyHeaderController.dispose();
     fabListener.dispose();
   }
 

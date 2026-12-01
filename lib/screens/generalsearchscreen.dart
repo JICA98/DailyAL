@@ -593,6 +593,9 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
   void dispose() {
     _searchController.dispose();
     _searchTextListener.dispose();
+    tabController.dispose();
+    focusNode.dispose();
+    scrollController.dispose();
     super.dispose();
   }
 

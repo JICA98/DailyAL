@@ -275,8 +275,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   void _setTabController(int initalIndex) {
+    final previous = controller;
     controller = TabController(
         length: tabLength, vsync: this, initialIndex: initalIndex);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
   }
 
   Future<void> get _userPrefFromCache async {
@@ -436,6 +440,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     super.dispose();
     controller?.dispose();
     scrollController?.dispose();
+    pageController?.dispose();
     animeCountListener.dispose();
     mangaCountListener.dispose();
   }
