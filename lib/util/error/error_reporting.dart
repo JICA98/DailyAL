@@ -18,6 +18,12 @@ class ErrorReporting {
       FlutterError.presentError(details);
       await _processError(details);
     };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      final details = FlutterErrorDetails(exception: error, stack: stack);
+      FlutterError.presentError(details);
+      _processError(details).catchError((Object e) => logDal(e));
+      return true;
+    };
   }
 
   static Future<void> _processError(FlutterErrorDetails details) async {
