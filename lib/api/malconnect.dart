@@ -93,6 +93,7 @@ class MalConnect {
       String op = Uri.dataFromString(url).queryParameters.isEmpty ? "?" : "&";
       url = "$url${op}nsfw=${user.pref.nsfw ? '1' : '0'}&fromCache=$fromCache";
     }
+    final cacheKey = url.replaceFirst(RegExp(r'&fromCache=(true|false)$'), '');
 
     bool timeoutCache = false;
     dynamic cachedResult;
@@ -100,7 +101,7 @@ class MalConnect {
     if (fromCache) {
       logDal("Cache ->> $url");
       Map<String, dynamic>? _result =
-          await CacheManager.instance.getCachedContent(url);
+          await CacheManager.instance.getCachedContent(cacheKey);
       if (_result != null) {
         cachedResult = _result;
         if (!shouldUpdateContent(
@@ -154,7 +155,7 @@ class MalConnect {
               timeoutCache ? cachedResult : jsonDecode(response.body) ?? {};
           result["url"] = url;
           result["fromCache"] = false;
-          CacheManager.instance.setCachedJson(url, result);
+          CacheManager.instance.setCachedJson(cacheKey, result);
           result["lastUpdated"] = DateTime.now().toString();
           return result;
         }
