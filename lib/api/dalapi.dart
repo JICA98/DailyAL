@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/api/server_selection.dart';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
@@ -81,25 +82,11 @@ class DalApi {
 
   Future<String> _getPreferredServer() async {
     final config = (await _dalConfigFuture);
-    final pfServers = config?.preferredServers;
-    final strategy = config?.strategy ?? 'random';
-    String? preferredServer;
-    if (!nullOrEmpty(pfServers)) {
-      if (strategy.equals('random')) {
-        preferredServer =
-            pfServers?.elementAt(Random().nextInt(pfServers.length)).url;
-      } else if (strategy.equals('load')) {
-        pfServers?.sort((a, b) => (a.load ?? 0) - (b.load ?? 0));
-        preferredServer = pfServers?.first.url;
-      } else if (strategy.equals('max_load_random')) {
-        final availablePfServers = pfServers
-            ?.where((e) => (config?.maxLoad ?? 0) < (e.load ?? 0))
-            .toList();
-        preferredServer = availablePfServers
-            ?.elementAt(Random().nextInt(availablePfServers.length))
-            .url;
-      }
-    }
+    final preferredServer = pickPreferredServer(
+      servers: config?.preferredServers,
+      strategy: config?.strategy,
+      maxLoad: config?.maxLoad,
+    );
     return preferredServer ?? 'http://0.0.0.0:8080/';
   }
 
