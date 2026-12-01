@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/util/genre_lookup.dart';
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/dalapi.dart';
@@ -353,18 +354,10 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
       {bool fromCache = true, int page = 1, bool concat = false}) async {
     var split = query?.split("@") ?? [];
     String _category = split[1];
-    int id = 1;
     category = _category;
     var _q =
         split[0].replaceAll("_", " ").capitalizeAll()!.replaceAll(" ", "_");
-
-    if (_category.equals("anime")) {
-      id = Mal.animeGenres.keys
-          .elementAt(Mal.animeGenres.values.toList().indexOf(_q));
-    } else {
-      id = Mal.mangaGenres.keys
-          .elementAt(Mal.animeGenres.values.toList().indexOf(_q));
-    }
+    final id = genreIdForSearch(_category, _q);
 
     searchResult = await JikanHelper.getGenre(
         id: id, fromCache: fromCache, category: _category, page: page);
