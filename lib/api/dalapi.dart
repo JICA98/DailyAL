@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/api/config_parser.dart';
 import 'package:dailyanimelist/api/server_selection.dart';
 import 'dart:collection';
 import 'dart:convert';
@@ -66,9 +67,7 @@ class DalApi {
   Future<Servers> _getDalConfigFuture() async {
     final refUrl =
         '${CredMal.appConfigUrl}/${CredMal.buildVariant.name}/serverConfigV3${_debugMode ? 'Dev' : ''}.json';
-    return Servers.fromJson(
-      jsonDecode(await _getConfig(refUrl)),
-    );
+    return parseServersConfig(await _getConfig(refUrl));
   }
 
   Future<String> _getConfig(String url) async {
