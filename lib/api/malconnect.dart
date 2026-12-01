@@ -193,7 +193,9 @@ class MalConnect {
         return http.Response('cached', 200);
       });
     } else {
-      return http.get(Uri.parse(url), headers: headers);
+      return http
+          .get(Uri.parse(url), headers: headers)
+          .timeout(_retryDuration);
     }
   }
 
