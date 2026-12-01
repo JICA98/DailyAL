@@ -127,7 +127,6 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
 
   late TabController tabController;
   late StreamListener<String> _searchTextListener;
-  late Future<SearchResult> _seasonResult;
   late SortFilterDisplay _sortFilterDisplay;
 
   bool _initDone = false;
@@ -156,11 +155,6 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
 
     tabController = TabController(
         initialIndex: 0, length: allSectionSearch.length, vsync: this);
-    _seasonResult = MalApi.getCurrentSeason(
-      fields: ["my_list_status,alternative_titles"],
-      fromCache: true,
-      limit: 500,
-    );
     _searchController.addListener(() {
       _searchTextListener.update(_searchController.text);
     });
@@ -755,12 +749,7 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
             builder: (_, snap) {
               final text = snap.data;
               if (text != null && text.isNotBlank) {
-                return CFutureBuilder(
-                  future: _seasonResult,
-                  done: (_snap) => _animeTypeSearch(
-                      text, _snap.data, data, autoCompleteCacheLoaded),
-                  loadingChild: _buildHistory(data),
-                );
+                return _animeTypeSearch(text, data, autoCompleteCacheLoaded);
               }
               return _buildHistory(data);
             },
@@ -772,8 +761,8 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     }
   }
 
-  Widget _animeTypeSearch(String text, SearchResult? result, HistoryData? data,
-      bool autoCompleteCacheLoaded) {
+  Widget _animeTypeSearch(
+      String text, HistoryData? data, bool autoCompleteCacheLoaded) {
     text = text.trim().toLowerCase();
     if (text.length < 3) {
       return _buildHistory(data);
