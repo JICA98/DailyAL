@@ -201,25 +201,43 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   getPageContent() {
-    try {
-      getMalApiContent();
-      getMalApiHtmlContent();
-      getJikanVideos();
-      if (user.status != AuthStatus.AUTHENTICATED) {
-        isCacheRefreshed = true;
-      }
-    } catch (e) {
-      showToast(S.current.Couldnt_connect_network);
-      cacheRefreshFailed = true;
-      if (mounted) setState(() {});
-      logDal(e);
+    cacheRefreshFailed = false;
+    getMalApiContent();
+    getMalApiHtmlContent();
+    getJikanVideos();
+    if (user.status != AuthStatus.AUTHENTICATED) {
+      isCacheRefreshed = true;
     }
   }
 
-  void getMalApiContent() async {
-    contentDetailed = await (widget.category.equals('anime')
-        ? MalApi.getAnimeDetails(_id)
-        : MalApi.getMangaDetails(_id));
+  void _retryLoad() {
+    if (!mounted) return;
+    setState(() {
+      cacheRefreshFailed = false;
+    });
+    getPageContent();
+  }
+
+  void _onLoadFailed() {
+    cacheRefreshFailed = true;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> getMalApiContent() async {
+    try {
+      final details = await (widget.category.equals('anime')
+          ? MalApi.getAnimeDetails(_id)
+          : MalApi.getMangaDetails(_id));
+      if (details.id == null) {
+        _onLoadFailed();
+        return;
+      }
+      contentDetailed = details;
+    } catch (e) {
+      logDal(e);
+      _onLoadFailed();
+      return;
+    }
     await _setScheduleData();
     setStatus();
     updateVisibleSections();
@@ -227,18 +245,52 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   Future<void> _setScheduleData() async {
-    _scheduleData = (await DalApi.i.scheduleForMalIds)[_id];
+    try {
+      _scheduleData = (await DalApi.i.scheduleForMalIds)[_id];
+    } catch (e) {
+      logDal(e);
+    }
   }
 
-  void getMalApiHtmlContent() async {
-    animeDetailedHtml =
-        (await DalApi.i.getContent(widget.category, _id, htmlOnly: true)).html;
-    updateVisibleSections();
+  Future<void> getMalApiHtmlContent() async {
+    try {
+      animeDetailedHtml =
+          (await DalApi.i.getContent(widget.category, _id, htmlOnly: true))
+              .html;
+      updateVisibleSections();
+    } catch (e) {
+      logDal(e);
+    }
   }
 
-  void getJikanVideos() async {
-    animeVideoV4 = await JikanHelper.getAnimeVideos(_id);
-    updateVisibleSections();
+  Future<void> getJikanVideos() async {
+    try {
+      animeVideoV4 = await JikanHelper.getAnimeVideos(_id);
+      updateVisibleSections();
+    } catch (e) {
+      logDal(e);
+    }
+  }
+
+  Widget get _loadFailedBody {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              S.current.Error_Loading_Content,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(
+              onPressed: _retryLoad,
+              child: Text(S.current.refresh),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void updateVisibleSections() {
@@ -1130,7 +1182,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
 
   Widget _buildTabletContentBody() {
     if (contentDetailed == null) {
-      return const SliverWrapper(const SysonpsisWidget());
+      return cacheRefreshFailed
+          ? SliverWrapper(_loadFailedBody)
+          : const SliverWrapper(const SysonpsisWidget());
     }
 
     // Filter out sections shown in left pane
@@ -1192,7 +1246,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
         flexibleSpace: FlexibleSpaceBar(
           collapseMode: CollapseMode.pin,
           background: ShimmerConditionally(
-            showShimmer: contentDetailed == null,
+            showShimmer: contentDetailed == null && !cacheRefreshFailed,
             child: animeHeader,
             baseColor: Theme.of(context).scaffoldBackgroundColor,
             highlightColor:
@@ -1250,6 +1304,13 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   FloatingActionButton _floatingActionBtn() {
+    if (contentDetailed == null && cacheRefreshFailed) {
+      return FloatingActionButton(
+        heroTag: 'retry-floating',
+        onPressed: _retryLoad,
+        child: const Icon(Icons.refresh),
+      );
+    }
     if (contentDetailed == null || !isCacheRefreshed) {
       return FloatingActionButton(
         child: loadingCenter(),
@@ -1306,7 +1367,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
 
   Widget get contentDetailedBody {
     if (contentDetailed == null) {
-      return const SliverWrapper(const SysonpsisWidget());
+      return cacheRefreshFailed
+          ? SliverWrapper(_loadFailedBody)
+          : const SliverWrapper(const SysonpsisWidget());
     }
     return SliverList(
         delegate: SliverChildBuilderDelegate(
