@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dailyanimelist/api/autocomplete_loader.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/api/malconnect.dart';
 import 'package:dailyanimelist/api/maluser.dart';
@@ -541,28 +542,11 @@ class DalApi {
         .toList();
   }
 
-  Future<List<AnimeAutoComplete>?> _getAutoCompleteFuture() async {
-    try {
-      final cachedData = await CacheManager.instance
-          .getValueForServiceAutoExpire(
-              'autocomplete', 'anime', 60 * 60 * 24 * 7);
-      if (cachedData != null) {
-        logDal('Using cached data for autocomplete');
-        return AnimeAutoComplete.fromList(jsonDecode(cachedData));
-      }
-      final apiURL = await _getAPIBaseUrl();
-      logDal('Sending request to $apiURL for autocomplete');
-      final response = await http.get(Uri.parse('${apiURL}/anime'), headers: {
-        ..._headers(),
-      });
-      final decodedBody = utf8.decode(response.bodyBytes);
-      CacheManager.instance
-          .setValueForServiceAutoExpireIn('autocomplete', 'anime', decodedBody);
-      return AnimeAutoComplete.fromList(jsonDecode(decodedBody));
-    } catch (e) {
-      logDal(e);
-      return null;
-    }
+  Future<List<AnimeAutoComplete>?> _getAutoCompleteFuture() {
+    return AutoCompleteLoader.load(
+      baseUrl: _getAPIBaseUrl,
+      headers: _headers,
+    );
   }
 }
 
