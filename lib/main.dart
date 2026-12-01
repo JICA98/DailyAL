@@ -10,7 +10,7 @@ import 'package:dailyanimelist/screens/openscreen.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/app_scroll_behavior.dart';
-import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
+import 'package:dailyanimelist/widgets/common/desktop_shortcuts.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dailyanimelist/util/linux_desktop_helper.dart';
@@ -21,7 +21,6 @@ import 'package:dal_commons/dal_commons.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -170,18 +169,8 @@ class MyApp extends StatelessWidget {
                 fontFamily: user.pref.preferredFont,
               ),
               scrollBehavior: const AppScrollBehavior(),
-              builder: (context, child) => CallbackShortcuts(
-                bindings: {
-                  const SingleActivator(LogicalKeyboardKey.f5): () =>
-                      DesktopRefresh.refresh(),
-                  const SingleActivator(LogicalKeyboardKey.keyR,
-                      control: true): () => DesktopRefresh.refresh(),
-                },
-                child: Focus(
-                  autofocus: true,
-                  child: child ?? const SizedBox.shrink(),
-                ),
-              ),
+              builder: (context, child) =>
+                  DesktopShortcuts(child: child ?? const SizedBox.shrink()),
               title: 'DailyAL',
               localizationsDelegates: [
                 GlobalMaterialLocalizations.delegate,
