@@ -1,3 +1,5 @@
+import 'package:dailyanimelist/main.dart';
+import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -8,8 +10,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('uncaught async errors are reported and still shown', () {
+  test('uncaught async errors are reported and still shown', () async {
     SharedPreferences.setMockInitialValues({});
+    user = User.fromJson({});
     dotenv.testLoad(fileInput: 'APP_CONFIG_URL=https://config.test');
     PackageInfo.setMockInitialValues(
       appName: 'test',
@@ -32,12 +35,13 @@ void main() {
     FlutterError.presentError = presented.add;
 
     late bool handled;
-    http.runWithClient(() {
+    await http.runWithClient(() async {
       ErrorReporting.init();
       handled = PlatformDispatcher.instance.onError!(
         StateError('boom'),
         StackTrace.current,
       );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
     }, () => MockClient((_) async => http.Response('{}', 200)));
 
     expect(handled, isTrue);
