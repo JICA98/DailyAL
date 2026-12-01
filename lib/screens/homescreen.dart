@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/max_content_width.dart';
 import 'dart:async' as async;
 import 'dart:io';
 import 'package:dailyanimelist/api/credmal.dart';
@@ -289,12 +290,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               url: user.pref.bgPath,
             ),
           ),
-          user.pref.keepPagesInMemory
-              ? IndexedStack(
-                  children: homeWidgets.values.toList(),
-                  index: pageIndex,
-                )
-              : homeWidgets[pageIndex % homeWidgets.length]!,
+          MaxContentWidth(
+            child: user.pref.keepPagesInMemory
+                ? IndexedStack(
+                    children: homeWidgets.values.toList(),
+                    index: pageIndex,
+                  )
+                : homeWidgets[pageIndex % homeWidgets.length]!,
+          ),
         ],
       ),
     );
