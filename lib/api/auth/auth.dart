@@ -48,7 +48,14 @@ class MalAuth {
     return expiryDate.isBefore(DateTime.now());
   }
 
-  static Future<void> refreshToken() async {
+  static Future<void>? _refreshInFlight;
+
+  static Future<void> refreshToken() {
+    return _refreshInFlight ??=
+        _refreshToken().whenComplete(() => _refreshInFlight = null);
+  }
+
+  static Future<void> _refreshToken() async {
     String url = CredMal.otokenEndPoint;
 
     Map<String, String> body = {
@@ -61,8 +68,16 @@ class MalAuth {
 
     try {
       var response = await httpPostAsync(url, body: body);
+      if (response.statusCode != 200) {
+        logDal('token refresh failed: ${response.statusCode}');
+        return;
+      }
       AuthResponse authResponse =
           AuthResponse.fromJson(jsonDecode(response.body));
+      if (authResponse.accessToken == null) {
+        logDal('token refresh returned no access token');
+        return;
+      }
       user.authResponse = authResponse;
       user.status = AuthStatus.AUTHENTICATED;
       user.setIntance();
