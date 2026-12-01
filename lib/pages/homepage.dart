@@ -54,10 +54,18 @@ class _HomePageState extends State<HomePage> {
 
     Future.delayed(Duration.zero).then((value) {
       initLangs();
-      user.addListener(() {
-        if (mounted) setState(() {});
-      });
+      if (mounted) user.addListener(_userListener);
     });
+  }
+
+  void _userListener() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    user.removeListener(_userListener);
+    super.dispose();
   }
 
   void setRefKey() {

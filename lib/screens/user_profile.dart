@@ -146,9 +146,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
     _pageListner.dispose();
     _pageController.dispose();
     _controller.dispose();
-    user.addListener(() {
-      if (mounted) setState(() {});
-    });
   }
 
   @override

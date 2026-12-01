@@ -241,13 +241,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     previousStatus = user.status;
     startOpeningAnimation();
     Future.delayed(Duration.zero).then((value) {
-      user.addListener(() {
-        if (mounted) setState(() {});
-        if (user.status != previousStatus &&
-            user.status == AuthStatus.AUTHENTICATED) {
-          getUserData();
-        }
-      });
+      if (mounted) user.addListener(_userListener);
     });
     if (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED)
       getUserData();
@@ -428,8 +422,17 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     }
   }
 
+  void _userListener() {
+    if (mounted) setState(() {});
+    if (user.status != previousStatus &&
+        user.status == AuthStatus.AUTHENTICATED) {
+      getUserData();
+    }
+  }
+
   @override
   void dispose() {
+    user.removeListener(_userListener);
     super.dispose();
     controller?.dispose();
     scrollController?.dispose();

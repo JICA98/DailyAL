@@ -25,22 +25,31 @@ class _SigninWidgetState extends State<SigninWidget> {
   late AuthStatus previousStatus;
   UserProf? _userProf;
   bool hasError = false;
+  late final VoidCallback _userListener;
+
+  @override
+  void dispose() {
+    user.removeListener(_userListener);
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
     previousStatus = user.status;
+    _userListener = () {
+      if (widget.update != null) {
+        widget.update!();
+      }
+      if (mounted) setState(() {});
+      if (widget.isIntro &&
+          user.status != previousStatus &&
+          user.status == AuthStatus.AUTHENTICATED) {
+        getUserData();
+      }
+    };
     Future.delayed(Duration.zero).then((value) {
-      user.addListener(() {
-        if (widget.update != null) {
-          widget.update!();
-        }
-        if (mounted) setState(() {});
-        if (widget.isIntro &&
-            user.status != previousStatus &&
-            user.status == AuthStatus.AUTHENTICATED) {
-          getUserData();
-        }
-      });
+      if (mounted) user.addListener(_userListener);
     });
     if (user.status == AuthStatus.AUTHENTICATED && widget.isIntro) {
       getUserData();
