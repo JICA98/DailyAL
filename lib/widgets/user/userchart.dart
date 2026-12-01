@@ -138,6 +138,7 @@ class _UserChartState extends State<UserChart> {
     bool isNull = widget.data == null ||
         widget.data!.isEmpty ||
         widget.data?.first == null;
+    if (colorData.isEmpty) initColorData();
     titleList = widget.category.equals("anime") ? animeList : mangaList;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
