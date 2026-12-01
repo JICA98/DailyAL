@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/util/window_bounds_store.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
@@ -132,11 +133,18 @@ class LinuxDesktopHelper extends TrayListener {
   /// Configures window behavior: always-alive (minimize instead of close).
   static Future<void> _initWindowManager() async {
     await windowManager.ensureInitialized();
-    WindowOptions windowOptions = const WindowOptions(
+    final savedBounds = await WindowBoundsStore.load();
+    WindowOptions windowOptions = WindowOptions(
+      size: savedBounds?.size,
+      minimumSize: WindowBoundsStore.minimumSize,
+      title: 'DailyAL',
       skipTaskbar: false,
       titleBarStyle: TitleBarStyle.normal,
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
+      if (savedBounds != null) {
+        await windowManager.setPosition(savedBounds.topLeft);
+      }
       await windowManager.setPreventClose(true); // Don't kill process on [X]
       await windowManager.show();
       await windowManager.focus();
@@ -278,6 +286,21 @@ class LinuxDesktopHelper extends TrayListener {
 
 /// Listener to handle window-level events like closing the window.
 class _LinuxWindowListener extends WindowListener {
+  Timer? _saveBoundsTimer;
+
+  void _scheduleSaveBounds() {
+    _saveBoundsTimer?.cancel();
+    _saveBoundsTimer = Timer(const Duration(milliseconds: 500), () async {
+      await WindowBoundsStore.save(await windowManager.getBounds());
+    });
+  }
+
+  @override
+  void onWindowResized() => _scheduleSaveBounds();
+
+  @override
+  void onWindowMoved() => _scheduleSaveBounds();
+
   @override
   void onWindowClose() async {
     bool isPreventClose = await windowManager.isPreventClose();
