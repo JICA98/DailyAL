@@ -57,6 +57,18 @@ class CacheManager {
     await pref?.clear();
   }
 
+  static bool _isDeviceData(String key) =>
+      key == 'user' ||
+      key.startsWith('stream-utils-') ||
+      key.startsWith('private_note - ');
+
+  Future<void> resetAccountData() async {
+    pref = pref ?? await SharedPreferences.getInstance();
+    for (final key in pref!.getKeys().toList()) {
+      if (!_isDeviceData(key)) await pref!.remove(key);
+    }
+  }
+
   Future<String?> getValue(String key) async {
     return (pref ?? await SharedPreferences.getInstance()).getString(key);
   }

@@ -176,7 +176,7 @@ class MalAuth {
     user.authResponse = new AuthResponse();
     user.status = AuthStatus.UNAUTHENTICATED;
     await user.setIntance();
-    await CacheManager.instance.resetData();
+    await CacheManager.instance.resetAccountData();
   }
 
   static Future<bool> checkIfSignIn(Uri? uri) async {
