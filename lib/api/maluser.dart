@@ -197,22 +197,23 @@ class MalUser {
       return null;
     }
 
-    if ((content is AnimeDetailed) &&
-        content?.numEpisodes != null &&
-        (content.numEpisodes != 0)) {
-      if (_episodes > content.numEpisodes!) {
+    var _content = content;
+    if (content is BaseNode) {
+      _content = content.content;
+    }
+
+    if ((_content is AnimeDetailed) &&
+        _content.numEpisodes != null &&
+        (_content.numEpisodes != 0)) {
+      if (_episodes > _content.numEpisodes!) {
         showToast("Maximum reached!");
         return null;
       }
-      if (_episodes == content.numEpisodes) {
+      if (_episodes == _content.numEpisodes) {
         watchStatus = "completed";
       }
     }
 
-    var _content = content;
-    if (content is BaseNode) {
-      _content = content?.content;
-    }
     var status = await MalUser.updateMyAnimeListStatus(_content.id,
         numEpisodesWatched: _episodes, status: watchStatus);
     if (status == null) {
