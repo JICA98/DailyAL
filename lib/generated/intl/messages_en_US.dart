@@ -467,6 +467,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Error_Adding_Event_To_Calendar": MessageLookupByLibrary.simpleMessage(
       "Error adding event to calendar",
     ),
+    "Error_Loading_Content": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t load content",
+    ),
     "Error_Saving_File": MessageLookupByLibrary.simpleMessage(
       "Error saving file!",
     ),

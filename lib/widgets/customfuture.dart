@@ -12,12 +12,14 @@ class CFutureBuilder<T> extends StatelessWidget {
   final Widget loadingChild;
   final Future<T>? future;
   final ValueChanged<Object?>? onError;
+  final VoidCallback? onRetry;
   const CFutureBuilder({
     Key? key,
     required this.future,
     required this.done,
     required this.loadingChild,
     this.onError,
+    this.onRetry,
   }) : super(key: key);
 
   @override
@@ -25,9 +27,12 @@ class CFutureBuilder<T> extends StatelessWidget {
     return FutureBuilder<T>(
         future: future,
         builder: (_, snapshot) {
-          if (snapshot.hasError && onError != null) {
-            onError!(snapshot.error);
-            return done(AsyncSnapshot.nothing());
+          if (snapshot.hasError) {
+            if (onError != null) {
+              onError!(snapshot.error);
+              return done(AsyncSnapshot.nothing());
+            }
+            return _FutureError(onRetry: onRetry);
           }
           if (snapshot.hasData &&
               snapshot.connectionState == ConnectionState.done) {
@@ -36,6 +41,34 @@ class CFutureBuilder<T> extends StatelessWidget {
             return loadingChild;
           }
         });
+  }
+}
+
+class _FutureError extends StatelessWidget {
+  final VoidCallback? onRetry;
+  const _FutureError({this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 20),
+          Text(
+            S.current.Error_Loading_Content,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13),
+          ),
+          if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              child: Text(S.current.refresh),
+            ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
   }
 }
 
@@ -89,6 +122,13 @@ class _StateFullFutureWidgetState<T> extends State<StateFullFutureWidget<T>>
       done: widget.done,
       loadingChild: widget.loadingChild,
       onError: widget.onError,
+      onRetry: () {
+        if (mounted) {
+          setState(() {
+            future = widget.future();
+          });
+        }
+      },
     );
   }
 
