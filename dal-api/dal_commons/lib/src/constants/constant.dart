@@ -10,7 +10,7 @@ class Constants {
   ///Client Header
   static final String clientHeader = 'X-MAL-Client-ID';
 
-  static const String jikanV4 = "https://api.jikan.moe/v4/";
+  static const String jikanV4 = "https://api.tenrai.org/v1/";
 }
 
 /// LOG-Config
