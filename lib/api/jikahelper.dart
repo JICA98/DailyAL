@@ -171,7 +171,6 @@ class JikanHelper {
       logDal(e);
     }
 
-    CacheManager.instance.setCachedJson(url, searchResult);
     return searchResult;
   }
 

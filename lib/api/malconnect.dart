@@ -36,9 +36,7 @@ class MalConnect {
             HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
           });
         }
-        return http
-            .get(Uri.parse(url), headers: headers)
-            .timeout(_retryDuration);
+        return _get(url, headers).timeout(_retryDuration);
       },
       // Retry on SocketException or TimeoutException
       retryIf: (e) {
@@ -187,17 +185,28 @@ class MalConnect {
         HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
       });
     } else if (useTimeout) {
-      return http
-          .get(Uri.parse(url), headers: headers)
-          .timeout(timeoutDuration!, onTimeout: () {
+      return _get(url, headers).timeout(timeoutDuration!, onTimeout: () {
         onTimeout();
         return http.Response('cached', 200);
       });
     } else {
-      return http
-          .get(Uri.parse(url), headers: headers)
-          .timeout(_retryDuration);
+      return _get(url, headers).timeout(_retryDuration);
     }
+  }
+
+  static Future<http.Response> _get(
+      String url, Map<String, String> headers) async {
+    var response = await http.get(Uri.parse(url), headers: headers);
+    if (response.statusCode == 429 && url.startsWith(CredMal.jikanV4)) {
+      await Future<void>.delayed(_retryAfter(response));
+      response = await http.get(Uri.parse(url), headers: headers);
+    }
+    return response;
+  }
+
+  static Duration _retryAfter(http.Response response) {
+    final seconds = int.tryParse(response.headers['retry-after'] ?? '');
+    return Duration(seconds: (seconds ?? 2).clamp(0, 5));
   }
 
   static Future<Map<String, String>> get _headers async {
