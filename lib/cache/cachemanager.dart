@@ -3,6 +3,8 @@ import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:dailyanimelist/widgets/user/contentbuilder.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'dart:io';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,7 +33,7 @@ class CacheManager {
     try {
       pref = pref ?? await SharedPreferences.getInstance();
       if (!(await checkIfExists(url))) {
-        return null;
+        return _readContentFile(url);
       }
       Map<String, dynamic> _map = jsonDecode(pref?.getString(url) ?? "{}");
       return _map.isEmpty ? null : _map;
@@ -41,20 +43,127 @@ class CacheManager {
     return null;
   }
 
+  /// On Linux every SharedPreferences write re-encodes and rewrites the whole
+  /// store, so large network responses are kept in files when the caller
+  /// opts in with [allowFile].
   Future<bool> setCachedJson(String url, dynamic result,
-      {SharedPreferences? pref}) async {
+      {SharedPreferences? pref, bool allowFile = false}) async {
     try {
       pref = pref ?? await SharedPreferences.getInstance();
-      return await pref.setString(url, jsonEncode(result));
+      final encoded = jsonEncode(result);
+      if (allowFile && encoded.length > _fileThreshold) {
+        if (await _writeContentFile(url, encoded)) {
+          if (pref.containsKey(url)) await pref.remove(url);
+          return true;
+        }
+      } else if (allowFile) {
+        await _deleteContentFile(url);
+      }
+      return await pref.setString(url, encoded);
     } catch (e) {
       logDal(e);
     }
     return false;
   }
 
+  static const _fileThreshold = 64 * 1024;
+  static const _contentFolder = 'content_cache';
+  static const _contentMaxAge = Duration(days: 14);
+  static const _sweepDoneKey = 'contentCacheFilesV1';
+
+  static Future<Directory> Function() cacheDirectoryProvider =
+      getApplicationCacheDirectory;
+
+  Future<Directory> _contentDirectory() async =>
+      Directory('${(await cacheDirectoryProvider()).path}/$_contentFolder');
+
+  static String _fileNameFor(String key) {
+    var hash = 0xcbf29ce484222325;
+    for (final unit in key.codeUnits) {
+      hash = ((hash ^ unit) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+    }
+    return '${hash.toUnsigned(64).toRadixString(16).padLeft(16, '0')}.json';
+  }
+
+  Future<File> _contentFile(String key) async =>
+      File('${(await _contentDirectory()).path}/${_fileNameFor(key)}');
+
+  Future<bool> _writeContentFile(String key, String encoded) async {
+    try {
+      final file = await _contentFile(key);
+      await file.parent.create(recursive: true);
+      final temp = File('${file.path}.tmp');
+      await temp.writeAsString(encoded);
+      await temp.rename(file.path);
+      return true;
+    } catch (e) {
+      logDal(e);
+      return false;
+    }
+  }
+
+  Future<dynamic> _readContentFile(String key) async {
+    try {
+      final file = await _contentFile(key);
+      if (!file.existsSync()) return null;
+      final Map<String, dynamic> map = jsonDecode(await file.readAsString());
+      return map.isEmpty ? null : map;
+    } catch (e) {
+      logDal(e);
+      return null;
+    }
+  }
+
+  Future<void> _deleteContentFile(String key) async {
+    try {
+      final file = await _contentFile(key);
+      if (file.existsSync()) await file.delete();
+    } catch (e) {
+      logDal(e);
+    }
+  }
+
+  Future<void> _deleteContentFiles() async {
+    try {
+      final directory = await _contentDirectory();
+      if (directory.existsSync()) await directory.delete(recursive: true);
+    } catch (e) {
+      logDal(e);
+    }
+  }
+
+  /// Drops expired content files and, once, moves large URL-keyed responses
+  /// that older versions stored in preferences out of the store.
+  Future<void> tidyContentCache() async {
+    try {
+      final directory = await _contentDirectory();
+      if (directory.existsSync()) {
+        final now = DateTime.now();
+        for (final file in directory.listSync().whereType<File>()) {
+          if (now.difference(file.lastModifiedSync()) > _contentMaxAge) {
+            await file.delete();
+          }
+        }
+      }
+      final prefs = pref = pref ?? await SharedPreferences.getInstance();
+      if (prefs.containsKey(_sweepDoneKey)) return;
+      for (final key in prefs.getKeys().toList()) {
+        if (!key.startsWith('http')) continue;
+        final value = prefs.get(key);
+        if (value is String && value.length > _fileThreshold) {
+          await prefs.remove(key);
+        }
+      }
+      await prefs.setString(_sweepDoneKey, 'true');
+    } catch (e) {
+      logDal(e);
+    }
+  }
+
   Future<void> resetData() async {
     pref = pref ?? await SharedPreferences.getInstance();
     await pref?.clear();
+    await _deleteContentFiles();
   }
 
   static bool _isDeviceData(String key) =>
@@ -67,6 +176,7 @@ class CacheManager {
     for (final key in pref!.getKeys().toList()) {
       if (!_isDeviceData(key)) await pref!.remove(key);
     }
+    await _deleteContentFiles();
   }
 
   Future<String?> getValue(String key) async {

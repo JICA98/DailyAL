@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dailyanimelist/api/credmal.dart';
+import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'package:dailyanimelist/cache/dubinfomanager.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
@@ -71,6 +72,10 @@ void main() async {
   }
 
   runApp(Phoenix(child: _buildProvider(node)));
+  Future.delayed(
+    const Duration(seconds: 20),
+    CacheManager.instance.tidyContentCache,
+  );
 }
 
 void restartApp(BuildContext context) {

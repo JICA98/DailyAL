@@ -153,7 +153,8 @@ class MalConnect {
               timeoutCache ? cachedResult : jsonDecode(response.body) ?? {};
           result["url"] = url;
           result["fromCache"] = false;
-          CacheManager.instance.setCachedJson(cacheKey, result);
+          CacheManager.instance
+              .setCachedJson(cacheKey, result, allowFile: true);
           result["lastUpdated"] = DateTime.now().toString();
           return result;
         }
