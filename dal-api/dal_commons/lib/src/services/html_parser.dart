@@ -1180,18 +1180,16 @@ class HtmlParsers {
   }) {
     try {
       text = unescape.convert(text);
-      int startIndex = 0;
-      startIndex = text.indexOf(startPattern ?? '');
-      if (startIndex != -1) {
-        int endIndex;
-        endIndex = text.indexOf(endPattern ?? '');
-        if (endIndex != -1) {
-          startIndex = startPattern != null
-              ? (startIndex + startPattern.length)
-              : startIndex;
-          return text.substring(startIndex, endIndex).trim();
-        }
+      var start = 0;
+      if (startPattern != null) {
+        final found = text.indexOf(startPattern);
+        if (found == -1) return null;
+        start = found + startPattern.length;
       }
+      final end =
+          endPattern == null ? text.length : text.indexOf(endPattern, start);
+      if (end == -1) return null;
+      return text.substring(start, end).trim();
     } catch (e) {
       logDal(e);
     }
