@@ -552,7 +552,6 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
               refreshKey: refreshKeyMap[e],
               listPadding:
                   widget.isSelf ? null : const EdgeInsets.only(top: 60.0),
-              controller: widget.controller,
               customFuture: (input) => _getContentListFuture(input, e),
               countChange: (count) async => _updateChange(e, count),
             ),
