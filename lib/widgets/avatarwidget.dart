@@ -137,30 +137,43 @@ class AvatarAspect extends StatelessWidget {
                   File(url!),
                   fit: BoxFit.cover,
                 )
-              : (username != null && url == null)
-                  ? FutureBuilder<String?>(
-                      future: CacheManager.instance.getUserImage(username),
-                      builder: (_, snapshot) {
-                        if (snapshot.hasData) {
-                          return cachedImage(radius, snapshot.data);
-                        } else {
-                          return url == null || !isNetworkImage
-                              ? userImage(radius, url,
-                                  useUserImageOnError: useUserImageOnError)
-                              : cachedImage(radius, url,
-                                  useUserImageOnError: useUserImageOnError);
-                        }
-                      })
-                  : url == null || !isNetworkImage
-                      ? userImage(radius, url,
-                          useUserImageOnError: useUserImageOnError,
-                          username: username)
-                      : cachedImage(
-                          radius,
-                          url,
-                          useUserImageOnError: useUserImageOnError,
-                          userRoundBorderforLoading: userRoundBorderforLoading,
-                        ),
+              : LayoutBuilder(builder: (context, constraints) {
+                  final decodeWidth = decodeWidthFor(
+                    context,
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                  );
+                  return (username != null && url == null)
+                      ? FutureBuilder<String?>(
+                          future: CacheManager.instance.getUserImage(username),
+                          builder: (_, snapshot) {
+                            if (snapshot.hasData) {
+                              return cachedImage(radius, snapshot.data,
+                                  decodeWidth: decodeWidth);
+                            } else {
+                              return url == null || !isNetworkImage
+                                  ? userImage(radius, url,
+                                      useUserImageOnError: useUserImageOnError,
+                                      decodeWidth: decodeWidth)
+                                  : cachedImage(radius, url,
+                                      useUserImageOnError: useUserImageOnError,
+                                      decodeWidth: decodeWidth);
+                            }
+                          })
+                      : url == null || !isNetworkImage
+                          ? userImage(radius, url,
+                              useUserImageOnError: useUserImageOnError,
+                              username: username,
+                              decodeWidth: decodeWidth)
+                          : cachedImage(
+                              radius,
+                              url,
+                              useUserImageOnError: useUserImageOnError,
+                              userRoundBorderforLoading:
+                                  userRoundBorderforLoading,
+                              decodeWidth: decodeWidth,
+                            );
+                }),
         ),
       ),
     );

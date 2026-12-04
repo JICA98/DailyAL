@@ -151,6 +151,25 @@ void main() {
       expect((fallback as ResizeImage).width, 64);
     });
 
+    testWidgets('are decoded at the size an aspect avatar is shown at',
+        (tester) async {
+      await pump(
+        tester,
+        SizedBox(
+          width: 31,
+          height: 31,
+          child: AvatarAspect(
+            url: 'https://x.test/missing.png',
+            useUserImageOnError: false,
+          ),
+        ),
+      );
+
+      final fallback = fallbackOf(tester, const SizedBox());
+      expect(fallback, isA<ResizeImage>());
+      expect((fallback as ResizeImage).width, 64);
+    });
+
     testWidgets('are capped when the shown size is unknown', (tester) async {
       await pump(
         tester,
