@@ -309,6 +309,7 @@ class ContentHomeWidget extends StatefulWidget {
 class _ContentHomeWidgetState extends State<ContentHomeWidget>
     with AutomaticKeepAliveClientMixin {
   dynamic content;
+  bool _failed = false;
   late HomePageApiPref apiPref;
 
   @override
@@ -325,6 +326,7 @@ class _ContentHomeWidgetState extends State<ContentHomeWidget>
     if ((widget.apiPref != apiPref && mounted) || forceUpdate) {
       setState(() {
         content = null;
+        _failed = false;
         apiPref = widget.apiPref;
         getData(forceUpdate);
       });
@@ -333,17 +335,51 @@ class _ContentHomeWidgetState extends State<ContentHomeWidget>
 
   void getData([bool forceUpdate = false]) async {
     try {
-      content = await HomePageUtils().getFuture(apiPref, forceUpdate);
-      if (mounted) setState(() {});
+      final result = await HomePageUtils().getFuture(apiPref, forceUpdate);
+      content = result;
+      if (mounted) setState(() => _failed = _hasNoData(result));
     } catch (e) {
       logDal(e);
+      if (mounted) setState(() => _failed = true);
     }
+  }
+
+  /// A failed request comes back as null or as a result without any data.
+  bool _hasNoData(dynamic result) {
+    if (result == null) return true;
+    try {
+      return result.data == null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _failed = false;
+      content = null;
+    });
+    getData(true);
+  }
+
+  Widget get _failedWidget {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(S.current.Error_Loading_Content, textAlign: TextAlign.center),
+          TextButton(onPressed: _retry, child: Text(S.current.refresh)),
+        ],
+      ),
+    );
   }
 
   @override
   // ignore: must_call_super
   Widget build(BuildContext context) {
     if (!apiPref.value.authOnly || user.status == AuthStatus.AUTHENTICATED) {
+      if (_failed) return _failedWidget;
       if (content == null) {
         return _loadingWidget;
       } else {
