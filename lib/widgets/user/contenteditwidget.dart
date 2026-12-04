@@ -697,22 +697,30 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
     }
   }
 
-  Widget get animatedContainer => AnimatedContainer(
-        duration: Duration(milliseconds: 400),
-        curve: Curves.easeIn,
-        padding: EdgeInsets.symmetric(
-            horizontal: isFloating && widget.category.equals("anime") ? 7 : 2,
-            vertical: 0),
-        constraints: BoxConstraints(minHeight: isFloating ? 120 : 100),
-        child: Card(
-          elevation: 4,
-          margin: EdgeInsets.zero,
-          child: Material(
-            child: editChild,
-            borderRadius: BorderRadius.circular(12),
-          ),
+  Widget get animatedContainer {
+    final scheme = Theme.of(context).colorScheme;
+    final isLight = scheme.brightness == Brightness.light;
+    return AnimatedContainer(
+      duration: Duration(milliseconds: 400),
+      curve: Curves.easeIn,
+      padding: EdgeInsets.symmetric(
+          horizontal: isFloating && widget.category.equals("anime") ? 7 : 2,
+          vertical: 0),
+      constraints: BoxConstraints(minHeight: isFloating ? 120 : 100),
+      child: Card(
+        elevation: 20,
+        shadowColor: Colors.black.withValues(alpha: isLight ? 0.45 : 1),
+        color: scheme.surfaceContainerHigh,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: scheme.primary, width: 2),
         ),
-      );
+        child: Material(color: Colors.transparent, child: editChild),
+      ),
+    );
+  }
 
   Widget get editChild =>
       ((contentDetailed == null || !widget.isCacheRefreshed) ||

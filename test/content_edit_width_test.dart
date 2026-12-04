@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dailyanimelist/api/auth/authresp.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
@@ -12,7 +14,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<Size> _panelSize(WidgetTester tester, double windowWidth) async {
+typedef _Panel = ({Size size, Card card});
+
+ColorScheme _scheme(Brightness brightness) => ColorScheme.fromSeed(
+      seedColor: Colors.brown,
+      brightness: brightness,
+    );
+
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  return (max(first, second) + 0.05) / (min(first, second) + 0.05);
+}
+
+Future<_Panel> _pumpPanel(
+  WidgetTester tester,
+  double windowWidth, {
+  Brightness brightness = Brightness.light,
+}) async {
   SharedPreferences.setMockInitialValues({});
   FlutterSecureStorage.setMockInitialValues({});
   dotenv.testLoad(
@@ -40,8 +59,10 @@ Future<Size> _panelSize(WidgetTester tester, double windowWidth) async {
   };
 
   late Size size;
+  late Card card;
   await http.runWithClient(() async {
     await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(colorScheme: _scheme(brightness), useMaterial3: true),
       localizationsDelegates: const [S.delegate],
       supportedLocales: S.delegate.supportedLocales,
       home: Scaffold(
@@ -64,26 +85,54 @@ Future<Size> _panelSize(WidgetTester tester, double windowWidth) async {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    size = tester.getSize(find.byKey(const Key('content_edit_panel')));
+    final panel = find.byKey(const Key('content_edit_panel'));
+    size = tester.getSize(panel);
+    card = tester.widget<Card>(
+      find.descendant(of: panel, matching: find.byType(Card)).first,
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   }, () => MockClient((_) async => http.Response('{}', 404)));
 
   FlutterError.onError = previous;
   expect(tester.takeException(), isNull);
-  return size;
+  return (size: size, card: card);
 }
 
 void main() {
   testWidgets('the edit panel is capped on a wide window', (tester) async {
-    final size = await _panelSize(tester, 1400);
+    final panel = await _pumpPanel(tester, 1400);
 
-    expect(size.width, lessThanOrEqualTo(760));
+    expect(panel.size.width, lessThanOrEqualTo(760));
   });
 
   testWidgets('the edit panel still fills a narrow window', (tester) async {
-    final size = await _panelSize(tester, 400);
+    final panel = await _pumpPanel(tester, 400);
 
-    expect(size.width, 400);
+    expect(panel.size.width, 400);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the edit panel has a clear border and shadow in $brightness',
+        (tester) async {
+      final panel = await _pumpPanel(tester, 1400, brightness: brightness);
+
+      final shape = panel.card.shape;
+      expect(shape, isA<RoundedRectangleBorder>());
+      final side = (shape as RoundedRectangleBorder).side;
+      expect(side.style, BorderStyle.solid);
+      expect(side.width, greaterThanOrEqualTo(2));
+      expect(panel.card.elevation, greaterThanOrEqualTo(16));
+
+      final scheme = _scheme(brightness);
+      if (brightness == Brightness.light) {
+        final alpha = panel.card.shadowColor!.a;
+        expect(alpha, inInclusiveRange(0.2, 0.6),
+            reason: 'a light page needs a soft shadow, not a solid black one');
+      }
+      expect(side.color, scheme.primary);
+      expect(_contrast(side.color, panel.card.color!), greaterThanOrEqualTo(4.5));
+      expect(_contrast(side.color, scheme.surface), greaterThanOrEqualTo(4.5));
+    });
+  }
 }
