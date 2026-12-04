@@ -19,3 +19,6 @@ int? decodeWidthFor(BuildContext context, {double? width, double? height}) {
 
 /// For decorative backgrounds that are faint (about 10% opacity).
 const int decorativeDecodeWidth = 400;
+
+/// For bundled fallback pictures when the shown size is not known.
+const int fallbackDecodeWidth = 384;

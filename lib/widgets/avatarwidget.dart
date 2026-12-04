@@ -65,7 +65,8 @@ class AvatarWidget extends StatelessWidget {
                           decodeWidth: decodeWidth);
                     } else {
                       return url == null || !isNetworkImage
-                          ? userImage(radius, url, username: username)
+                          ? userImage(radius, url,
+                              username: username, decodeWidth: decodeWidth)
                           : cachedImage(radius, url, decodeWidth: decodeWidth);
                     }
                   })
@@ -74,6 +75,7 @@ class AvatarWidget extends StatelessWidget {
                       radius,
                       url,
                       useUserImageOnError: useUserImageOnError,
+                      decodeWidth: decodeWidth,
                     )
                   : cachedImage(
                       radius,
@@ -171,7 +173,7 @@ Color randomColor(String username) {
 }
 
 Widget userImage(BorderRadius? radius, String? url,
-    {useUserImageOnError = true, String? username}) {
+    {useUserImageOnError = true, String? username, int? decodeWidth}) {
   if (useUserImageOnError && username != null) {
     username = username.toLowerCase();
     username = username.substring(0, username.length > 2 ? 2 : 1);
@@ -199,11 +201,15 @@ Widget userImage(BorderRadius? radius, String? url,
         borderRadius: radius ?? BorderRadius.circular(28),
         image: DecorationImage(
           fit: BoxFit.cover,
-          image: AssetImage(
-            url ??
-                (useUserImageOnError
-                    ? "assets/images/user-unknown.jpg"
-                    : "assets/images/error_image.png"),
+          image: ResizeImage.resizeIfNeeded(
+            decodeWidth ?? fallbackDecodeWidth,
+            null,
+            AssetImage(
+              url ??
+                  (useUserImageOnError
+                      ? "assets/images/user-unknown.jpg"
+                      : "assets/images/error_image.png"),
+            ),
           ),
         ),
       ),
@@ -232,10 +238,14 @@ Widget cachedImage(
             borderRadius: radius ?? BorderRadius.circular(28),
             image: DecorationImage(
               fit: fit,
-              image: AssetImage(
-                (useUserImageOnError
-                    ? "assets/images/user_dal.png"
-                    : "assets/images/anime-collage.jpg"),
+              image: ResizeImage.resizeIfNeeded(
+                decodeWidth ?? fallbackDecodeWidth,
+                null,
+                AssetImage(
+                  (useUserImageOnError
+                      ? "assets/images/user_dal.png"
+                      : "assets/images/anime-collage.jpg"),
+                ),
               ),
             ),
           ),

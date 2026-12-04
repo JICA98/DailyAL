@@ -103,6 +103,72 @@ void main() {
     });
   });
 
+  group('fallback pictures', () {
+    ImageProvider fallbackOf(WidgetTester tester, Widget image) {
+      final finder = find.byType(CachedNetworkImage);
+      final cached = tester.widget<CachedNetworkImage>(finder);
+      final built = cached.errorWidget!(
+        tester.element(finder),
+        'https://x.test/missing.png',
+        Exception('404'),
+      ) as Container;
+      return (((built.child as Ink).decoration as BoxDecoration)
+              .image!
+              .image);
+    }
+
+    Future<void> pump(WidgetTester tester, Widget child) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exception is NetworkImageLoadException) return;
+        previous?.call(details);
+      };
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
+      FlutterError.onError = previous;
+      tester.takeException();
+    }
+
+    testWidgets('are decoded at the size the avatar is shown at',
+        (tester) async {
+      await pump(
+        tester,
+        const SizedBox(
+          width: 31,
+          height: 31,
+          child: AvatarWidget(
+            width: 31,
+            height: 31,
+            url: 'https://x.test/missing.png',
+            useUserImageOnError: false,
+          ),
+        ),
+      );
+
+      final fallback = fallbackOf(tester, const SizedBox());
+      expect(fallback, isA<ResizeImage>());
+      expect((fallback as ResizeImage).width, 64);
+    });
+
+    testWidgets('are capped when the shown size is unknown', (tester) async {
+      await pump(
+        tester,
+        Builder(
+          builder: (context) => cachedImage(
+            null,
+            'https://x.test/missing.png',
+            useUserImageOnError: false,
+          ),
+        ),
+      );
+
+      final fallback = fallbackOf(tester, const SizedBox());
+      expect(fallback, isA<ResizeImage>());
+      expect((fallback as ResizeImage).width, lessThanOrEqualTo(384));
+    });
+  });
+
   group('avatar widget', () {
     testWidgets('decodes a tall news thumbnail near its shown size',
         (tester) async {
