@@ -38,11 +38,13 @@ class LoadingCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              height: this.height,
+            Flexible(
               child: Container(
-                width: this.width,
-                child: Material(borderRadius: BorderRadius.circular(12)),
+                height: this.height,
+                child: Container(
+                  width: this.width,
+                  child: Material(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
             SizedBox(
