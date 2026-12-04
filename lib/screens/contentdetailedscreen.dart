@@ -296,6 +296,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   void updateVisibleSections() {
+    if (!mounted) return;
     visibleSections = widget.category.equals("anime")
         ? _animeVisibleSections
         : widget.category.equals("manga")
