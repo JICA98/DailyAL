@@ -138,11 +138,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     };
   }
 
-  // State variable to track user-resized width
-  double? _userDefinedLeftPanelWidth;
-
-  double get _currentLeftPanelWidth =>
-      _userDefinedLeftPanelWidth ?? _leftPanelWidth;
+  // The user-resized width; a notifier so dragging only relayouts the panes
+  // instead of rebuilding the whole screen.
+  final ValueNotifier<double?> _userDefinedLeftPanelWidth = ValueNotifier(null);
 
   double get _maxLeftPanelWidth {
     return switch (_screenSize) {
@@ -342,6 +340,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     _tabController?.dispose();
     bodyHeaderController.dispose();
     fabListener.dispose();
+    _userDefinedLeftPanelWidth.dispose();
   }
 
   List<VisibleSection> get _animeVisibleSections {
@@ -1046,8 +1045,10 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     return Row(
       children: [
         // Left pane - Fixed details
-        SizedBox(
-          width: _currentLeftPanelWidth,
+        ValueListenableBuilder<double?>(
+          valueListenable: _userDefinedLeftPanelWidth,
+          builder: (context, userWidth, child) =>
+              SizedBox(width: userWidth ?? _leftPanelWidth, child: child),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -1104,13 +1105,11 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
           cursor: SystemMouseCursors.resizeColumn,
           child: GestureDetector(
             onHorizontalDragUpdate: (details) {
-              setState(() {
-                double newWidth =
-                    (_userDefinedLeftPanelWidth ?? _leftPanelWidth) +
-                        details.delta.dx;
-                _userDefinedLeftPanelWidth =
-                    newWidth.clamp(_minLeftPanelWidth, _maxLeftPanelWidth);
-              });
+              final newWidth =
+                  (_userDefinedLeftPanelWidth.value ?? _leftPanelWidth) +
+                      details.delta.dx;
+              _userDefinedLeftPanelWidth.value =
+                  newWidth.clamp(_minLeftPanelWidth, _maxLeftPanelWidth);
             },
             child: Container(
               width: 8,
