@@ -1,4 +1,5 @@
 import 'package:dailyanimelist/widgets/common/max_content_width.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'dart:async' as async;
 import 'dart:io';
 import 'package:dailyanimelist/api/credmal.dart';
@@ -327,8 +328,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             height: 60,
                             width: 60,
                             child: CircleAvatar(
-                              backgroundImage:
-                                  AssetImage('assets/images/dal-black-bg.png'),
+                              backgroundImage: appLogoImage,
                               radius: 48.0,
                             ),
                           ),

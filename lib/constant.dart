@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -475,7 +476,7 @@ Center _logoImage([double? height = 40.0, double? width = 40.0]) {
       child: Container(
         height: height,
         width: width,
-        child: Image.asset("assets/images/dal-black-bg.png"),
+        child: Image(image: appLogoImage),
       ),
     ),
   );

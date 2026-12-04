@@ -2,6 +2,7 @@ import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dal_commons/dal_commons.dart';
@@ -105,8 +106,7 @@ class _SigninWidgetState extends State<SigninWidget> {
                   height: 80,
                   child: CircleAvatar(
                     backgroundColor: Colors.black,
-                    backgroundImage:
-                        AssetImage("assets/images/dal-black-bg.png"),
+                    backgroundImage: appLogoImage,
                   ),
                 ),
                 const SizedBox(

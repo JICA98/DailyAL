@@ -20,5 +20,9 @@ int? decodeWidthFor(BuildContext context, {double? width, double? height}) {
 /// For decorative backgrounds that are faint (about 10% opacity).
 const int decorativeDecodeWidth = 400;
 
+/// The app logo is 512 px square but is shown at 35 to 96 px.
+const ImageProvider appLogoImage =
+    ResizeImage(AssetImage('assets/images/dal-black-bg.png'), width: 192);
+
 /// For bundled fallback pictures when the shown size is not known.
 const int fallbackDecodeWidth = 384;
