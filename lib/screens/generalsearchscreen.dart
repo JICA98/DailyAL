@@ -775,7 +775,7 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     }
     return CFutureBuilder<List<AnimeAutoComplete>>(
       done: (animeLink) => _buildHistory(data, animeLink.data),
-      loadingChild: _buildHistory(data, [], autoCompleteCacheLoaded),
+      loadingChild: _buildHistory(data),
       future: DalApi.i.autoCompleteAnime(text),
     );
   }
