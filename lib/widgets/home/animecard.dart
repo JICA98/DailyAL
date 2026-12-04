@@ -14,6 +14,7 @@ import 'package:dailyanimelist/screens/contentdetailedscreen.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/hompagepref.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/common/image_preview.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/fadingeffect.dart';
@@ -324,17 +325,25 @@ class AnimeGridCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius)),
         child: (node.mainPicture?.large != null ||
                 node.mainPicture?.medium != null)
-            ? CachedNetworkImage(
-                imageUrl:
-                    node.mainPicture?.large ?? node.mainPicture?.medium ?? '',
-                placeholder: (context, url) {
-                  if (!_comfortable) return loadingCenterColored;
-                  return cardLoading(
-                      radius: borderRadius, height: height, width: width);
-                },
-                errorWidget: (context, url, error) => loadingError(),
-                imageBuilder: (context, imageProvider) =>
-                    loadedImage(imageProvider),
+            ? LayoutBuilder(
+                builder: (context, constraints) => CachedNetworkImage(
+                  imageUrl: node.mainPicture?.large ??
+                      node.mainPicture?.medium ??
+                      '',
+                  memCacheWidth: decodeWidthFor(
+                    context,
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                  ),
+                  placeholder: (context, url) {
+                    if (!_comfortable) return loadingCenterColored;
+                    return cardLoading(
+                        radius: borderRadius, height: height, width: width);
+                  },
+                  errorWidget: (context, url, error) => loadingError(),
+                  imageBuilder: (context, imageProvider) =>
+                      loadedImage(imageProvider),
+                ),
               )
             : Container(
                 child: Center(

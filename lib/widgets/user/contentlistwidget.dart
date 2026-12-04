@@ -10,6 +10,7 @@ import 'package:dailyanimelist/enums.dart';
 import 'package:dailyanimelist/extensions.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/icons/dub_icons.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/pages/animedetailed/intereststackwidget.dart';
 import 'package:dailyanimelist/pages/animedetailed/synopsiswidget.dart';
 import 'package:dailyanimelist/screens/characterscreen.dart';
@@ -888,7 +889,11 @@ class _ContentAllWidgetState extends State<ContentAllWidget>
       width: double.infinity,
       child: Opacity(
         opacity: .1,
-        child: CachedNetworkImage(fit: BoxFit.cover, imageUrl: _imageUrl),
+        child: CachedNetworkImage(
+          fit: BoxFit.cover,
+          imageUrl: _imageUrl,
+          memCacheWidth: decorativeDecodeWidth,
+        ),
       ),
     );
   }
