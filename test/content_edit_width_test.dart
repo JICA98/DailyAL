@@ -116,6 +116,15 @@ void main() {
     expect(panel.size.width, 400);
   });
 
+  testWidgets('a phone-sized window keeps the original card look',
+      (tester) async {
+    final panel = await _pumpPanel(tester, 400);
+
+    expect(panel.card.elevation, 4);
+    expect(panel.card.shape, isNull);
+    expect(panel.card.color, isNull);
+  });
+
   group('vertical position', () {
     const windowHeight = 900.0;
 
