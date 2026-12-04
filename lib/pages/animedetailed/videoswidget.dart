@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/material.dart';
@@ -136,8 +137,11 @@ class _VideosWidgetState extends State<VideosWidget> {
                       decoration: BoxDecoration(
                         borderRadius: borderRadius,
                         image: DecorationImage(
-                          image: CachedNetworkImageProvider(
-                              tiles[i].imageUrl ?? ''),
+                          image: ResizeImage.resizeIfNeeded(
+                            decodeWidthFor(context, width: 200),
+                            null,
+                            CachedNetworkImageProvider(tiles[i].imageUrl ?? ''),
+                          ),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -200,9 +204,12 @@ class _VideosWidgetState extends State<VideosWidget> {
       decoration: BoxDecoration(borderRadius: borderRadius),
       child: ClipRRect(
         borderRadius: borderRadius ?? BorderRadius.circular(6),
-        child: Image.asset(useYTIcon
-            ? 'assets/images/youtube.png'
-            : 'assets/images/mal-icon.png'),
+        child: Image.asset(
+          useYTIcon
+              ? 'assets/images/youtube.png'
+              : 'assets/images/mal-icon.png',
+          cacheWidth: decodeWidthFor(context, width: 50),
+        ),
       ),
     );
   }
