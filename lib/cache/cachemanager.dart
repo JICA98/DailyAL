@@ -81,6 +81,10 @@ class CacheManager {
     return getValue("$serviceName - $key");
   }
 
+  Future<void> removeValueForService(String serviceName, String key) async {
+    await (await _pref).remove("$serviceName - $key");
+  }
+
   Future<String?> getValueForServiceAutoExpire(
     String serviceName,
     String key, [
