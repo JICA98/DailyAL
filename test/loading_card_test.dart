@@ -19,6 +19,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a card in a row with no height limit keeps its own height',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: const [LoadingCard(height: 150, width: 140)],
+          ),
+        ),
+      ),
+    ));
+
+    expect(tester.takeException(), isNull);
+    final placeholder = tester.getSize(find
+        .descendant(
+          of: find.byType(LoadingCard),
+          matching: find.byType(Material),
+        )
+        .first);
+    expect(placeholder.height, 150);
+  });
+
   testWidgets('a card in a taller row keeps its own height', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

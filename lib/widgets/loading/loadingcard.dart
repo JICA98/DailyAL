@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
 import 'package:flutter/material.dart';
@@ -31,29 +33,32 @@ class LoadingCard extends StatelessWidget {
   final double width;
   const LoadingCard({this.height = 150.0, this.width = 100.0});
   @override
+  static const _gap = 10.0;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 5),
-        child: Column(
+      padding: EdgeInsets.symmetric(horizontal: 5),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final room = constraints.hasBoundedHeight
+            ? max(0.0, constraints.maxHeight - _gap)
+            : double.infinity;
+        return Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
+            Container(
+              height: min(this.height, room),
               child: Container(
-                height: this.height,
-                child: Container(
-                  width: this.width,
-                  child: Material(borderRadius: BorderRadius.circular(12)),
-                ),
+                width: this.width,
+                child: Material(borderRadius: BorderRadius.circular(12)),
               ),
             ),
-            SizedBox(
-              height: 10,
-            ),
-            Container(
-              width: this.width,
-            ),
+            SizedBox(height: _gap),
+            Container(width: this.width),
           ],
-        ));
+        );
+      }),
+    );
   }
 }
