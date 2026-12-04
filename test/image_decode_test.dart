@@ -1,6 +1,8 @@
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
+import 'package:dailyanimelist/pages/search/allrankingwidget.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/home/animecard.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -43,12 +45,20 @@ Future<int?> _cardDecodeWidth(WidgetTester tester, double dpr) async {
     ),
   ));
   await tester.pump(const Duration(milliseconds: 100));
-  final image = tester.widget<CachedNetworkImage>(
-    find.byType(CachedNetworkImage).first,
-  );
+  final finder = find.byType(CachedNetworkImage).first;
+  final image = tester.widget<CachedNetworkImage>(finder);
+  // The library gives a custom imageBuilder the unresized provider, so the
+  // card has to resize it itself; check what the builder actually draws.
+  final built = image.imageBuilder!(
+    tester.element(finder),
+    NetworkImage('https://x.test/large.jpg'),
+  ) as Stack;
+  final drawn = ((built.children.first as Ink).decoration as BoxDecoration)
+      .image!
+      .image;
   FlutterError.onError = previous;
   tester.takeException();
-  return image.memCacheWidth;
+  return drawn is ResizeImage ? drawn.width : null;
 }
 
 void main() {
@@ -90,6 +100,73 @@ void main() {
     testWidgets('has no limit when the size is unknown', (tester) async {
       expect(await decode(tester), isNull);
       expect(await decode(tester, width: double.infinity), isNull);
+    });
+  });
+
+  group('avatar widget', () {
+    testWidgets('decodes a tall news thumbnail near its shown size',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exception is NetworkImageLoadException) return;
+        previous?.call(details);
+      };
+
+      await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(
+          body: AvatarWidget(
+            height: 220,
+            width: 120,
+            url: 'https://x.test/news.jpg',
+          ),
+        ),
+      ));
+      final finder = find.byType(CachedNetworkImage);
+      final image = tester.widget<CachedNetworkImage>(finder);
+      final built = image.imageBuilder!(
+        tester.element(finder),
+        NetworkImage('https://x.test/news.jpg'),
+      ) as Ink;
+      final drawn = ((built.decoration) as BoxDecoration).image!.image;
+      FlutterError.onError = previous;
+      tester.takeException();
+
+      expect(drawn, isA<ResizeImage>());
+      expect((drawn as ResizeImage).width, 192);
+    });
+  });
+
+  group('category tile', () {
+    testWidgets('decodes its picture near the tile width', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exception is NetworkImageLoadException) return;
+        previous?.call(details);
+      };
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => imageTextCard(
+              context: context,
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {},
+              imageUrl: 'https://x.test/upcoming_anime.jpg',
+              text: 'Upcoming',
+            ),
+          ),
+        ),
+      ));
+      final provider = tester.widget<Image>(find.byType(Image)).image;
+      FlutterError.onError = previous;
+      tester.takeException();
+
+      expect(provider, isA<ResizeImage>());
+      expect((provider as ResizeImage).width, 192);
     });
   });
 

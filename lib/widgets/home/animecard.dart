@@ -326,24 +326,30 @@ class AnimeGridCard extends StatelessWidget {
         child: (node.mainPicture?.large != null ||
                 node.mainPicture?.medium != null)
             ? LayoutBuilder(
-                builder: (context, constraints) => CachedNetworkImage(
-                  imageUrl: node.mainPicture?.large ??
-                      node.mainPicture?.medium ??
-                      '',
-                  memCacheWidth: decodeWidthFor(
+                builder: (context, constraints) {
+                  final decodeWidth = decodeWidthFor(
                     context,
                     width: constraints.maxWidth,
                     height: constraints.maxHeight,
-                  ),
-                  placeholder: (context, url) {
-                    if (!_comfortable) return loadingCenterColored;
-                    return cardLoading(
-                        radius: borderRadius, height: height, width: width);
-                  },
-                  errorWidget: (context, url, error) => loadingError(),
-                  imageBuilder: (context, imageProvider) =>
-                      loadedImage(imageProvider),
-                ),
+                  );
+                  return CachedNetworkImage(
+                    imageUrl: node.mainPicture?.large ??
+                        node.mainPicture?.medium ??
+                        '',
+                    placeholder: (context, url) {
+                      if (!_comfortable) return loadingCenterColored;
+                      return cardLoading(
+                          radius: borderRadius, height: height, width: width);
+                    },
+                    errorWidget: (context, url, error) => loadingError(),
+                    // A custom imageBuilder gets the unresized provider, so
+                    // memCacheWidth would be ignored; resize it here.
+                    imageBuilder: (context, imageProvider) => loadedImage(
+                      ResizeImage.resizeIfNeeded(
+                          decodeWidth, null, imageProvider),
+                    ),
+                  );
+                },
               )
             : Container(
                 child: Center(

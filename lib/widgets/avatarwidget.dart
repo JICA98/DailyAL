@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/cache/cachemanager.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/common/image_preview.dart';
 import 'package:flutter/material.dart';
 import '../constant.dart';
@@ -38,6 +39,7 @@ class AvatarWidget extends StatelessWidget {
     if (username != null && url != null) {
       CacheManager.instance.setUserImage(username, url);
     }
+    final decodeWidth = decodeWidthFor(context, width: width, height: height);
     return Container(
         height: height,
         width: width,
@@ -59,11 +61,12 @@ class AvatarWidget extends StatelessWidget {
                   future: CacheManager.instance.getUserImage(username),
                   builder: (_, snapshot) {
                     if (snapshot.hasData) {
-                      return cachedImage(radius, snapshot.data);
+                      return cachedImage(radius, snapshot.data,
+                          decodeWidth: decodeWidth);
                     } else {
                       return url == null || !isNetworkImage
                           ? userImage(radius, url, username: username)
-                          : cachedImage(radius, url);
+                          : cachedImage(radius, url, decodeWidth: decodeWidth);
                     }
                   })
               : url == null || !isNetworkImage
@@ -78,6 +81,7 @@ class AvatarWidget extends StatelessWidget {
                       fit: fit,
                       useUserImageOnError: useUserImageOnError,
                       userRoundBorderforLoading: userRoundBorderforLoading,
+                      decodeWidth: decodeWidth,
                     ),
         ));
   }
@@ -213,6 +217,7 @@ Widget cachedImage(
   useUserImageOnError = true,
   BoxFit? fit = BoxFit.cover,
   userRoundBorderforLoading = true,
+  int? decodeWidth,
 }) {
   return CachedNetworkImage(
     imageUrl: url ?? '',
@@ -237,10 +242,14 @@ Widget cachedImage(
         ),
       );
     },
+    // A custom imageBuilder gets the unresized provider, so resize it here.
     imageBuilder: (context, imageProvider) => Ink(
       decoration: BoxDecoration(
           borderRadius: radius ?? BorderRadius.circular(28),
-          image: DecorationImage(fit: fit, image: imageProvider)),
+          image: DecorationImage(
+            fit: fit,
+            image: ResizeImage.resizeIfNeeded(decodeWidth, null, imageProvider),
+          )),
     ),
   );
 }
