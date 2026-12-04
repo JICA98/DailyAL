@@ -28,6 +28,7 @@ import 'package:dailyanimelist/screens/moreinfo.dart';
 import 'package:dailyanimelist/screens/plainscreen.dart';
 import 'package:dailyanimelist/user/anime_manga_tab_pref.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/center_section.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:dailyanimelist/widgets/autosize_copy_text.dart';
@@ -1457,29 +1458,17 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   /// Got from https://medium.com/@tkarmakar27112000/renderbox-in-flutter-locating-center-widget-in-a-listview-builder-d00499059f19
   int _getCenterItemIndex() {
     final [_, listViewBottom, listViewCenter] = _listViewBoundaries();
-
-    for (var i = 0; i < visibleTabSections.length; i++) {
-      var itemTop = 0.0;
-      var itemBottom = 0.0;
-      try {
-        final itemBox =
-            _globalKeys[i].currentContext!.findRenderObject() as RenderBox?;
-        itemTop = itemBox!.localToGlobal(Offset.zero).dy;
-        itemBottom = itemTop + itemBox.size.height;
-      } catch (e) {
-        // handle exception if item is not visible
-      }
-
-      if (itemTop > listViewBottom) {
-        break;
-      }
-
-      if (itemTop <= listViewCenter && itemBottom >= listViewCenter) {
-        return i;
-      }
-    }
-
-    return 0; // if no item is in the center of the screen
+    return centerSectionIndex(
+      count: visibleTabSections.length,
+      viewBottom: listViewBottom,
+      viewCenter: listViewCenter,
+      boundsAt: (i) {
+        final box = _globalKeys[i].currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.hasSize) return null;
+        final top = box.localToGlobal(Offset.zero).dy;
+        return (top: top, bottom: top + box.size.height);
+      },
+    );
   }
 
   Widget langChangeWidget() {
