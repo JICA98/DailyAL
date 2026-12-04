@@ -27,6 +27,7 @@ import 'package:dailyanimelist/widgets/user/contentbuilder.dart';
 import 'package:dailyanimelist/widgets/user/signinpage.dart';
 import 'package:dailyanimelist/widgets/user/userchart.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 class _UserPagePref {
@@ -540,6 +541,14 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     );
   }
 
+  /// Desktop adds a Scrollbar to every list, which asserts when the parent's
+  /// controller is shared with the tab lists; touch keeps the original wiring.
+  bool get _isDesktop => const {
+        TargetPlatform.linux,
+        TargetPlatform.windows,
+        TargetPlatform.macOS,
+      }.contains(defaultTargetPlatform);
+
   TabBarView _tabBarView() {
     return TabBarView(
       controller: controller,
@@ -552,6 +561,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
               refreshKey: refreshKeyMap[e],
               listPadding:
                   widget.isSelf ? null : const EdgeInsets.only(top: 60.0),
+              controller: _isDesktop ? null : widget.controller,
               customFuture: (input) => _getContentListFuture(input, e),
               countChange: (count) async => _updateChange(e, count),
             ),
