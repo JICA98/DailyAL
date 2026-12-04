@@ -63,6 +63,7 @@ class ContentEditWidget extends StatefulWidget {
 }
 
 class _ContentEditWidgetState extends State<ContentEditWidget> {
+  static const _maxPanelWidth = 760.0;
   bool showAddOptions = false;
   bool modifyStatus = false;
   bool modifyStars = false;
@@ -661,7 +662,11 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // additionalWidget,
-            _heroWithTag("bottomnavbar")
+            ConstrainedBox(
+              key: const Key('content_edit_panel'),
+              constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
+              child: _heroWithTag("bottomnavbar"),
+            ),
           ],
         ),
       ),
