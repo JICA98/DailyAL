@@ -9,6 +9,7 @@ import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/screens/homescreen.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
+import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/loading/expandedwidget.dart';
 import 'package:dailyanimelist/widgets/search/filtermodal.dart';
@@ -42,6 +43,7 @@ class ContentEditWidget extends StatefulWidget {
   final VoidCallback? onDelete;
   final EditMode editMode;
   final bool applyHero;
+  final bool centerWhenWide;
 
   ContentEditWidget({
     this.id,
@@ -54,6 +56,7 @@ class ContentEditWidget extends StatefulWidget {
     this.isCacheRefreshed = false,
     this.applyPopScope = false,
     this.applyHero = true,
+    this.centerWhenWide = false,
     this.onDelete,
     this.editMode = EditMode.full,
   });
@@ -653,8 +656,10 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
       contentDetailed = widget.contentDetailed;
       checkForUpdatesDuringBuild();
     }
+    final centered =
+        widget.centerWhenWide && ResponsiveHelper.isExpandedOrLarger(context);
     var _build = Container(
-      alignment: Alignment.bottomCenter,
+      alignment: centered ? Alignment.center : Alignment.bottomCenter,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -1076,6 +1076,7 @@ Future<dynamic> showContentEditSheet(
               child: ContentEditWidget(
                 category: category,
                 showAdditional: true,
+                centerWhenWide: true,
                 contentDetailed: content,
                 isCacheRefreshed: true,
                 updateCache: updateCache,

@@ -14,7 +14,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-typedef _Panel = ({Size size, Card card});
+typedef _Panel = ({Size size, Rect rect, Card card});
 
 ColorScheme _scheme(Brightness brightness) => ColorScheme.fromSeed(
       seedColor: Colors.brown,
@@ -31,6 +31,7 @@ Future<_Panel> _pumpPanel(
   WidgetTester tester,
   double windowWidth, {
   Brightness brightness = Brightness.light,
+  bool centerWhenWide = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   FlutterSecureStorage.setMockInitialValues({});
@@ -59,6 +60,7 @@ Future<_Panel> _pumpPanel(
   };
 
   late Size size;
+  late Rect rect;
   late Card card;
   await http.runWithClient(() async {
     await tester.pumpWidget(MaterialApp(
@@ -69,6 +71,7 @@ Future<_Panel> _pumpPanel(
         body: ContentEditWidget(
           category: 'anime',
           isCacheRefreshed: true,
+          centerWhenWide: centerWhenWide,
           contentDetailed: AnimeDetailed.fromJson({
             'id': 1,
             'title': 'Babylon',
@@ -87,6 +90,7 @@ Future<_Panel> _pumpPanel(
     }
     final panel = find.byKey(const Key('content_edit_panel'));
     size = tester.getSize(panel);
+    rect = tester.getRect(panel);
     card = tester.widget<Card>(
       find.descendant(of: panel, matching: find.byType(Card)).first,
     );
@@ -96,7 +100,7 @@ Future<_Panel> _pumpPanel(
 
   FlutterError.onError = previous;
   expect(tester.takeException(), isNull);
-  return (size: size, card: card);
+  return (size: size, rect: rect, card: card);
 }
 
 void main() {
@@ -110,6 +114,29 @@ void main() {
     final panel = await _pumpPanel(tester, 400);
 
     expect(panel.size.width, 400);
+  });
+
+  group('vertical position', () {
+    const windowHeight = 900.0;
+
+    testWidgets('a wide window centers the panel when asked', (tester) async {
+      final panel = await _pumpPanel(tester, 1400, centerWhenWide: true);
+
+      expect(panel.rect.height, lessThan(windowHeight * 0.8));
+      expect(panel.rect.center.dy, closeTo(windowHeight / 2, 20));
+    });
+
+    testWidgets('a wide window keeps the bottom by default', (tester) async {
+      final panel = await _pumpPanel(tester, 1400);
+
+      expect(panel.rect.bottom, greaterThan(windowHeight - 20));
+    });
+
+    testWidgets('a phone-sized window stays at the bottom', (tester) async {
+      final panel = await _pumpPanel(tester, 400, centerWhenWide: true);
+
+      expect(panel.rect.bottom, greaterThan(windowHeight - 20));
+    });
   });
 
   for (final brightness in Brightness.values) {
