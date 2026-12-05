@@ -203,6 +203,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   Future<void> _fetchPage(int pageKey) async {
     try {
       final newItems = (await widget.future(pageKey)) ?? [];
+      if (!mounted) return;
       final isLastPage = newItems.length < _pageSize;
       final chunked = transformItems(newItems);
       if (isLastPage) {
@@ -212,6 +213,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
         _pagingController.appendPage(chunked, nextPageKey);
       }
     } catch (error) {
+      if (!mounted) return;
       _pagingController.error = error;
     }
     if (mounted) {
