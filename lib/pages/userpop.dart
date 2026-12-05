@@ -81,8 +81,11 @@ class _UserPopSlideOpenPageState extends State<UserPopSlideOpenPage> {
   @override
   void initState() {
     isSelf = widget.isSelf;
-    _userProfFuture =
-        _getUserProfileFuture().then((value) => userProfSync = value);
+    _userProfFuture = _getUserProfileFuture().then((value) {
+      userProfSync = value;
+      if (mounted) setState(() {});
+      return value;
+    });
     _bgImageRefKey = MalAuth.codeChallenge(10);
     _pageController = PageController(initialPage: 0);
     _pageListner = StreamListener(0);
@@ -179,6 +182,7 @@ class _UserPopSlideOpenPageState extends State<UserPopSlideOpenPage> {
   }
 
   Widget _body(ScrollController scrollController) {
+    if (_username.isEmpty) return loadingBelowText();
     return PageView.builder(
       onPageChanged: (value) => _pageListner.update(value),
       controller: _pageController,
