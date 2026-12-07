@@ -32,7 +32,19 @@ import '../main.dart';
 import '../widgets/custombutton.dart';
 
 class UserProfService {
-  late Future<UserProf?> userProf;
+  late Future<UserProf?> _userProf;
+  bool _failed = false;
+
+  Future<UserProf?> get userProf {
+    if (_failed) {
+      _failed = false;
+      _userProf = getUserProfile();
+    }
+    return _userProf;
+  }
+
+  set userProf(Future<UserProf?> value) => _userProf = value;
+
   UserProfService._() {
     userProf = getUserProfile();
     user.addListener(() {
@@ -44,11 +56,12 @@ class UserProfService {
 
   Future<UserProf?> getUserProfile() async {
     try {
-      return MalUser.getUserInfo(
+      return await MalUser.getUserInfo(
           fields: ["anime_statistics", "manga_statistics"], fromCache: true);
     } catch (e) {
       logDal(e);
-      return Future.value(null);
+      _failed = true;
+      rethrow;
     }
   }
 

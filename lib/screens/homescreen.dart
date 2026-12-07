@@ -29,6 +29,7 @@ import 'package:dailyanimelist/widgets/customfuture.dart';
 import 'package:dailyanimelist/widgets/home/anime_calendar.dart';
 import 'package:dailyanimelist/widgets/home/bookmarks_widget.dart';
 import 'package:dailyanimelist/widgets/home/feature_first.dart';
+import 'package:dailyanimelist/widgets/rail_profile_icon.dart';
 import 'package:dailyanimelist/widgets/will_pop_widget.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/cupertino.dart';
@@ -445,36 +446,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     if (user.status != AuthStatus.AUTHENTICATED) {
       return Icon(isSelected ? Icons.settings : Icons.settings_outlined);
     }
-    return CFutureBuilder<UserProf?>(
-        loadingChild: SB.z,
-        future: UserProfService.i.userProf,
-        done: (userProf) {
-          return Material(
-            color: Colors.transparent,
-            child: Container(
-              // height: 50,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                child: Container(
-                    child: Container(
-                  height: 45,
-                  width: 45,
-                  decoration: BoxDecoration(
-                    border: isSelected
-                        ? Border.all(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2.0)
-                        : null,
-                    borderRadius: BorderRadius.circular(22.5),
-                  ),
-                  child: AvatarWidget(
-                    url: userProf.data?.picture,
-                    onTap: () => _onSelected(profileIndex),
-                  ),
-                )),
-              ),
-            ),
-          );
-        });
+    return RailProfileIcon(
+      future: UserProfService.i.userProf,
+      isSelected: isSelected,
+      onTap: () => _onSelected(profileIndex),
+    );
   }
 }
