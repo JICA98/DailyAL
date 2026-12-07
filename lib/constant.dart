@@ -1285,8 +1285,34 @@ Widget _spoilerWidget(ExtensionContext c, BuildContext context) {
   );
 }
 
+String? _enclosingLink(dom.Element? element) {
+  dom.Node? node = element?.parent;
+  while (node != null) {
+    if (node is dom.Element && node.localName == 'a') {
+      final href = node.attributes['href'];
+      if (href != null && href.trim().isNotEmpty) return href.trim();
+    }
+    node = node.parent;
+  }
+  return null;
+}
+
+Future<void> _openImageLink(String href, BuildContext context) async {
+  final uri = Uri.tryParse(href);
+  final host = uri?.host ?? '';
+  if (uri != null && (host.isEmpty || host.endsWith('myanimelist.net'))) {
+    final widget = await DalPathUtils.handleUri(uri, context);
+    if (widget != null && context.mounted) {
+      gotoPage(context: context, newPage: widget);
+    }
+  } else {
+    launchURLWithConfirmation(href, context: context);
+  }
+}
+
 Widget onHtmlImageBuilder(ExtensionContext rc, BuildContext context) {
   final url = rc.attributes["src"] ?? "";
+  final link = _enclosingLink(rc.element);
   return ConstrainedBox(
     constraints: BoxConstraints(maxHeight: 300.0),
     child: Padding(
@@ -1295,7 +1321,9 @@ Widget onHtmlImageBuilder(ExtensionContext rc, BuildContext context) {
         children: [
           Expanded(
               child: GestureDetector(
-            onTap: () => zoomInImage(context, url),
+            onTap: link != null
+                ? () => _openImageLink(link, context)
+                : () => zoomInImage(context, url),
             child: CachedNetworkImage(imageUrl: url),
           ))
         ],
