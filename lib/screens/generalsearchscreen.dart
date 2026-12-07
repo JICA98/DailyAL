@@ -2,7 +2,7 @@ import 'package:dailyanimelist/util/genre_lookup.dart';
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/api/malforum.dart';
 import 'package:dailyanimelist/api/maluser.dart';
@@ -122,7 +122,7 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     "featured",
     "news"
   ];
-  static const jikanTypeConv = {'character': 'characters', 'person': 'people'};
+  static const externalTypeConv = {'character': 'characters', 'person': 'people'};
 
   TextEditingController _searchController = new TextEditingController();
 
@@ -359,7 +359,7 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
         split[0].replaceAll("_", " ").capitalizeAll()!.replaceAll(" ", "_");
     final id = genreIdForSearch(_category, _q);
 
-    searchResult = await JikanHelper.getGenre(
+    searchResult = await ExternalApi.getGenre(
         id: id, fromCache: fromCache, category: _category, page: page);
     if (concat) {
       if (nullOrEmpty(searchResult?.data)) {
@@ -466,9 +466,9 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                     ?.indexOf(_filterOutputs['type']!.value!))!),
           );
         } else if (_filterOutputs.isNotEmpty ||
-            jikanSearchTypes.contains(category)) {
-          fetched = await JikanHelper.jikanSearch(query,
-              category: jikanTypeConv[category] ?? category,
+            externalSearchTypes.contains(category)) {
+          fetched = await ExternalApi.search(query,
+              category: externalTypeConv[category] ?? category,
               fromCache: true,
               filters: _filterOutputs);
         } else {
@@ -559,10 +559,10 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                     ?.values
                     ?.indexOf(_filterOutputs['type']!.value!))!),
           );
-        } else if (jikanSearchTypes.contains(category) ||
+        } else if (externalSearchTypes.contains(category) ||
             _filterOutputs.isNotEmpty) {
-          _searchResult = await JikanHelper.jikanSearch(query ?? "",
-              category: jikanTypeConv[category] ?? category,
+          _searchResult = await ExternalApi.search(query ?? "",
+              category: externalTypeConv[category] ?? category,
               fromCache: fromCache,
               filters: _filterOutputs,
               pageNumber: int.tryParse(searchResult!.paging!.next!) ?? 1);
@@ -1907,7 +1907,7 @@ class CustomFilters {
           apiFieldName: "status",
           modalField: 'status',
           desc: S.current.Filter_status_of_results,
-          values: jikanAnimeStatusMap.values.toList()),
+          values: externalAnimeStatusMap.values.toList()),
       FilterOption(
           fieldName: "Rated",
           type: FilterType.select,

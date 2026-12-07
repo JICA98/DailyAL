@@ -140,7 +140,7 @@ class DalApi {
   }
 
   Future<DataUnion?> getCharaPeopleInfo(int id, DataUnionType type) async {
-    return JikanV4Result.fromJson(type, await httpGet('${type.name}/$id')).data;
+    return ExternalResult.fromJson(type, await httpGet('${type.name}/$id')).data;
   }
 
   Future<dynamic> getRecomData({
@@ -148,7 +148,7 @@ class DalApi {
     String category = 'anime',
     int page = 1,
   }) async {
-    return JikanV4Result.fromJson(
+    return ExternalResult.fromJson(
       DataUnionType.recomm_base,
       await httpGet('recommendations?id=$id&category=$category&page=$page'),
     )?.data;
@@ -156,7 +156,7 @@ class DalApi {
 
   Future<int?> getRandom(String category) async {
     final result = await MalConnect.getContent(
-      '${CredMal.jikanV4}random/$category?sfw=false',
+      '${CredMal.externalApiUrl}random/$category?sfw=false',
       withNoHeaders: true,
       fromCache: false,
       retryOnFail: false,
@@ -349,23 +349,23 @@ class DalApi {
     return null;
   }
 
-  Future<UserFavV4> getUserFavorites(String username) async {
+  Future<ExternalUserFavorites> getUserFavorites(String username) async {
     final result = await httpGet(
       'users/favorites?${buildQueryParams({'username': username})}',
       false,
     );
     final data = result is Map ? result['data'] : null;
-    return UserFavV4.fromJson(data is Map<String, dynamic> ? data : null);
+    return ExternalUserFavorites.fromJson(data is Map<String, dynamic> ? data : null);
   }
 
-  Future<FriendV4List> getUserFriends(String username) async {
-    return JikanV4Result.fromJson(
+  Future<ExternalFriendList> getUserFriends(String username) async {
+    return ExternalResult.fromJson(
       DataUnionType.friend,
       await httpGet(
         'users/friends?${buildQueryParams({'username': username})}',
         false,
       ),
-    ).data as FriendV4List;
+    ).data as ExternalFriendList;
   }
 
   Future<ContentAllCharData> getAllCharsAndStaff(

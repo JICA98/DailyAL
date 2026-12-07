@@ -1,13 +1,13 @@
-import 'package:dal_commons/src/model/dal/characterv4.dart';
+import 'package:dal_commons/src/model/dal/external_character.dart';
 import 'package:dal_commons/src/model/dal/animevideo.dart';
-import 'package:dal_commons/src/model/dal/clubV4.dart';
-import 'package:dal_commons/src/model/dal/clubinfov4.dart';
-import 'package:dal_commons/src/model/dal/friendv4.dart';
-import 'package:dal_commons/src/model/dal/peoplev4.dart';
+import 'package:dal_commons/src/model/dal/external_club_list.dart';
+import 'package:dal_commons/src/model/dal/external_club_info.dart';
+import 'package:dal_commons/src/model/dal/external_friend.dart';
+import 'package:dal_commons/src/model/dal/external_people.dart';
 import 'package:dal_commons/src/model/dal/recomm_dal.dart';
-import 'package:dal_commons/src/model/dal/userfavV4.dart';
-import 'package:dal_commons/src/model/dal/userprofv4.dart';
-import 'package:dal_commons/src/model/dal/userupdateV4.dart';
+import 'package:dal_commons/src/model/dal/external_user_favorites.dart';
+import 'package:dal_commons/src/model/dal/external_user_profile.dart';
+import 'package:dal_commons/src/model/dal/external_user_update.dart';
 
 mixin ToJson {
   Map<String, dynamic> toJson();
@@ -18,25 +18,25 @@ mixin DataUnion {
   static DataUnion? fromJson(DataUnionType type, dynamic json, dynamic data) {
     switch (type) {
       case DataUnionType.character:
-        return CharacterV4Data.fromJson(json);
+        return ExternalCharacterData.fromJson(json);
       case DataUnionType.people:
-        return PeopleV4Data.fromJson(json);
+        return ExternalPeopleData.fromJson(json);
       case DataUnionType.user:
-        return UserProfileV4.fromJson(json);
+        return ExternalUserProfile.fromJson(json);
       case DataUnionType.about:
         return About.fromJson(json);
       case DataUnionType.friend:
-        return FriendV4List.fromList(json as List, data);
+        return ExternalFriendList.fromList(json as List, data);
       case DataUnionType.club:
-        return ClubV4List.fromList(json as List);
+        return ExternalClubList.fromList(json as List);
       case DataUnionType.favorites:
-        return UserFavV4.fromJson(json);
+        return ExternalUserFavorites.fromJson(json);
       case DataUnionType.userupdates:
         return UserUpdateList.fromJson(json);
       case DataUnionType.clubinfo:
         return Club.fromJson(json);
       case DataUnionType.animevideo:
-        return AnimeVideoV4.fromJson(json);
+        return ExternalAnimeVideo.fromJson(json);
       case DataUnionType.recomm_base:
         return RecomBaseList.fromList(json as List);
       default:
@@ -59,13 +59,14 @@ enum DataUnionType {
   recomm_base,
 }
 
-class JikanV4Result<T extends DataUnion> {
+/// Response envelope and node of the external API (Tenrai), in the Jikan v4 shape.
+class ExternalResult<T extends DataUnion> {
   T? data;
   Pagination? pagination;
 
-  JikanV4Result({this.data, this.pagination});
+  ExternalResult({this.data, this.pagination});
 
-  JikanV4Result.fromJson(DataUnionType type, Map<String, dynamic>? json) {
+  ExternalResult.fromJson(DataUnionType type, Map<String, dynamic>? json) {
     if (json == null) return;
     data = json['data'] != null ? DataUnion.fromJson(type, json['data'], json) as T? : null;
     pagination = json['pagination'] != null
@@ -115,7 +116,7 @@ class About implements DataUnion {
 
 class AnimeRole {
   String? role;
-  JikanV4Node? anime;
+  ExternalNode? anime;
 
   AnimeRole({this.role, this.anime});
 
@@ -123,7 +124,7 @@ class AnimeRole {
     if (json == null) return;
     role = json['role'];
     anime =
-        json['anime'] != null ? JikanV4Node.fromJson(json['anime']) : null;
+        json['anime'] != null ? ExternalNode.fromJson(json['anime']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -134,16 +135,16 @@ class AnimeRole {
   }
 }
 
-class JikanV4Node {
+class ExternalNode {
   int? malId;
   String ?url;
   Images? images;
   String ?title;
   String ?name;
 
-  JikanV4Node({this.malId, this.url, this.images, this.title, this.name});
+  ExternalNode({this.malId, this.url, this.images, this.title, this.name});
 
-  JikanV4Node.fromJson(Map<String, dynamic>? json) {
+  ExternalNode.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     malId = json['mal_id'];
     url = json['url'];
@@ -189,7 +190,7 @@ class Jpg {
 
 class MangaRole {
   String? role;
-  JikanV4Node ?manga;
+  ExternalNode ?manga;
 
   MangaRole({this.role, this.manga});
 
@@ -197,7 +198,7 @@ class MangaRole {
     if (json == null) return;
     role = json['role'];
     manga =
-        json['manga'] != null ? JikanV4Node.fromJson(json['manga']) : null;
+        json['manga'] != null ? ExternalNode.fromJson(json['manga']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -275,17 +276,17 @@ class ImageUrl {
 
 class VoicesFull {
   String? role;
-  JikanV4Node? anime;
-  JikanV4Node? character;
+  ExternalNode? anime;
+  ExternalNode? character;
 
   VoicesFull({this.role, this.anime, this.character});
 
   VoicesFull.fromJson(Map<String, dynamic> json) {
     role = json['role'];
     anime =
-        json['anime'] != null ? JikanV4Node.fromJson(json['anime']) : null;
+        json['anime'] != null ? ExternalNode.fromJson(json['anime']) : null;
     character = json['character'] != null
-        ? JikanV4Node.fromJson(json['character'])
+        ? ExternalNode.fromJson(json['character'])
         : null;
   }
 
@@ -372,14 +373,14 @@ class ListData<T extends ToJson> {
   }
 }
 
-class UserV4 {
+class ExternalUser {
   String? username;
   String? url;
   Images? images;
 
-  UserV4({this.username, this.url, this.images});
+  ExternalUser({this.username, this.url, this.images});
 
-  UserV4.fromJson(Map<String, dynamic>? json) {
+  ExternalUser.fromJson(Map<String, dynamic>? json) {
     if(json == null) return;
     username = json['username'];
     url = json['url'];

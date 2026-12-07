@@ -198,7 +198,7 @@ class MalConnect {
   static Future<http.Response> _get(
       String url, Map<String, String> headers) async {
     var response = await http.get(Uri.parse(url), headers: headers);
-    if (response.statusCode == 429 && url.startsWith(CredMal.jikanV4)) {
+    if (response.statusCode == 429 && url.startsWith(CredMal.externalApiUrl)) {
       await Future<void>.delayed(_retryAfter(response));
       response = await http.get(Uri.parse(url), headers: headers);
     }

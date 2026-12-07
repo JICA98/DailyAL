@@ -1,4 +1,4 @@
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -20,7 +20,7 @@ void main() {
     var calls = 0;
     late final result;
     await http.runWithClient(() async {
-      result = await JikanHelper.jikanSearch('spike',
+      result = await ExternalApi.search('spike',
           category: 'characters', filters: {});
     }, () => MockClient((request) async {
           calls++;
@@ -38,7 +38,7 @@ void main() {
     var calls = 0;
     late final result;
     await http.runWithClient(() async {
-      result = await JikanHelper.jikanSearch('spike',
+      result = await ExternalApi.search('spike',
           category: 'characters', filters: {});
     }, () => MockClient((request) async {
           calls++;
@@ -52,11 +52,11 @@ void main() {
   test('a failed search is not written to the cache', () async {
     final prefs = await SharedPreferences.getInstance();
     await http.runWithClient(() async {
-      await JikanHelper.jikanSearch('spike',
+      await ExternalApi.search('spike',
           category: 'characters', filters: {});
     }, () => MockClient((request) async => http.Response('', 500)));
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
-    expect(prefs.getKeys().where((k) => k.contains('jikan-search')), isEmpty);
+    expect(prefs.getKeys().where((k) => k.contains('external-search')), isEmpty);
   });
 }

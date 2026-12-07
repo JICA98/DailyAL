@@ -1,24 +1,25 @@
-import 'package:dal_commons/src/model/dal/commonV4.dart';
+// Response models of the external API (Tenrai), which follows the Jikan v4 shape.
+import 'package:dal_commons/src/model/dal/external_common.dart';
 
-class ClubV4List implements DataUnion {
-  List<ClubV4>? data;
+class ExternalClubList implements DataUnion {
+  List<ExternalClub>? data;
 
-  ClubV4List({this.data});
+  ExternalClubList({this.data});
 
-  ClubV4List.fromList(List<dynamic>? list) {
+  ExternalClubList.fromList(List<dynamic>? list) {
     data = [];
     if (list == null) return;
     for (var v in list) {
-      data?.add(ClubV4.fromJson(v));
+      data?.add(ExternalClub.fromJson(v));
     }
   }
 
-  ClubV4List.fromJson(Map<String, dynamic>? json) {
+  ExternalClubList.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     if (json['data'] != null) {
       data = [];
       json['data'].forEach((v) {
-        data?.add(ClubV4.fromJson(v));
+        data?.add(ExternalClub.fromJson(v));
       });
     }
   }
@@ -31,14 +32,14 @@ class ClubV4List implements DataUnion {
   }
 }
 
-class ClubV4 {
+class ExternalClub {
   int? malId;
   String? name;
   String? url;
 
-  ClubV4({this.malId, this.name, this.url});
+  ExternalClub({this.malId, this.name, this.url});
 
-  ClubV4.fromJson(Map<String, dynamic>? json) {
+  ExternalClub.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     malId = json['mal_id'];
     name = json['name'];

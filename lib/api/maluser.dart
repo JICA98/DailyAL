@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malconnect.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/main.dart';
@@ -15,7 +15,7 @@ class MalUser {
       bool fromCache = false,
       String username = "@me"}) async {
     if (username.notEquals('@me')) {
-      return (await _adaptFromJikan(username, fromCache: fromCache)) ??
+      return (await adaptFromExternal(username, fromCache: fromCache)) ??
           UserProf();
     }
     String url = CredMal.endPoint + "users/$username";
@@ -31,11 +31,11 @@ class MalUser {
     return UserProf.fromJson(json);
   }
 
-  static Future<UserProf?> _adaptFromJikan(
+  static Future<UserProf?> adaptFromExternal(
     String username, {
     bool fromCache = true,
   }) async {
-    final result = ((await JikanHelper.getUserInfo(
+    final result = ((await ExternalApi.getUserInfo(
             username: username, fromCache: fromCache))
         .data);
     if (result != null) {
@@ -239,7 +239,7 @@ class MalUser {
   static Future<UserResult?> searchUser(String q,
       {Map<String, FilterOption>? filters, int offset = 0}) async {
     String url = '${CredMal.htmlEnd}users.php?cat=user&q=$q&show=$offset' +
-        (JikanHelper.filterUrlBuilder(filters, category: "user") ?? '');
+        (ExternalApi.filterUrlBuilder(filters, category: "user") ?? '');
     return await MalConnect.htmlListPage(url, '${offset + 24}',
         (document) => HtmlParsers.userResultfromHtml(document),
         validCodes: [200, 404]) as UserResult?;

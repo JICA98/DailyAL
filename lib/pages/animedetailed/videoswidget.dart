@@ -17,7 +17,7 @@ class VideoTile {
 }
 
 class VideosWidget extends StatefulWidget {
-  final AnimeVideoV4? videos;
+  final ExternalAnimeVideo? videos;
   final double horizPadding;
   final List<ThemeSong>? openingSongs;
   final List<ThemeSong>? endingSongs;

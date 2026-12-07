@@ -1,4 +1,4 @@
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dal_commons/commons.dart' as commons;
@@ -18,8 +18,8 @@ void main() {
   test('anime videos and genre search go to Tenrai', () async {
     final urls = <Uri>[];
     await http.runWithClient(() async {
-      await JikanHelper.getAnimeVideos(1).catchError((_) => null);
-      await JikanHelper.jikanSearch('', category: 'anime', filters: {});
+      await ExternalApi.getAnimeVideos(1).catchError((_) => null);
+      await ExternalApi.search('', category: 'anime', filters: {});
     }, () => MockClient((request) async {
           urls.add(request.url);
           return http.Response('{"data":[]}', 200);
@@ -31,6 +31,6 @@ void main() {
   });
 
   test('the in-process handler uses the same host', () {
-    expect(commons.Constants.jikanV4, 'https://api.tenrai.org/v1/');
+    expect(commons.Constants.externalApiUrl, 'https://api.tenrai.org/v1/');
   });
 }

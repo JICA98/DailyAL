@@ -82,7 +82,8 @@ class CredMal {
 
   static final String apiUserAvatar = cdnEndPoint + "images/useravatars/";
 
-  static const String jikanV4 = "https://api.tenrai.org/v1/";
+  /// Third-party, no-login MAL data API. Responses use the Jikan v4 shape.
+  static const String externalApiUrl = "https://api.tenrai.org/v1/";
 
   static const String dalWeb = 'https://dailyanimelist.web.app/';
 

@@ -1,6 +1,7 @@
-import 'commonV4.dart';
+// Response models of the external API (Tenrai), which follows the Jikan v4 shape.
+import 'external_common.dart';
 
-class UserProfileV4 implements DataUnion {
+class ExternalUserProfile implements DataUnion {
   int? malId;
   String? username;
   String? url;
@@ -13,7 +14,7 @@ class UserProfileV4 implements DataUnion {
   Statistics? statistics;
   List<External>? external;
 
-  UserProfileV4(
+  ExternalUserProfile(
       {this.malId,
       this.username,
       this.url,
@@ -26,7 +27,7 @@ class UserProfileV4 implements DataUnion {
       this.statistics,
       this.external});
 
-  UserProfileV4.fromJson(Map<String, dynamic>? json) {
+  ExternalUserProfile.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     malId = json['mal_id'];
     username = json['username'];

@@ -1389,10 +1389,10 @@ class HtmlParsers {
           final extras = (e['e'] as Element).querySelectorAll('.fn-grey2');
           final first = extras.tryAt();
           final second = extras.tryAt(1);
-          return FriendV4(
+          return ExternalFriend(
             friendsSince: second?.innerHtml.trim(),
             lastOnline: first?.innerHtml.trim(),
-            user: UserV4(
+            user: ExternalUser(
               username: username,
               images: Images(
                 jpg: ImageUrl(imageUrl: picture.large ?? picture.medium),

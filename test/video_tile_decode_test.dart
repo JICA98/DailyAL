@@ -11,7 +11,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final videos = AnimeVideoV4.fromJson({
+    final videos = ExternalAnimeVideo.fromJson({
       'promo': [
         {
           'title': 'PV',

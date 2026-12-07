@@ -294,7 +294,7 @@ class HandlerCore {
   ) async {
     final id = path.pathParam<int>(request.url.path);
     return await HttpConnect.retryGetChecked(
-            '${Constants.jikanV4}${type.name}/$id/full', {})
+            '${Constants.externalApiUrl}${type.name}/$id/full', {})
         as Map<String, dynamic>;
   }
 

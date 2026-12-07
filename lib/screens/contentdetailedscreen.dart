@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/cache/history_data.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -107,7 +107,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   TitleLang titleLang = TitleLang.ro;
   dynamic contentDetailed;
   AnimeDetailedHtml? animeDetailedHtml;
-  AnimeVideoV4? animeVideoV4;
+  ExternalAnimeVideo? externalAnimeVideo;
   ForumTopicsHtml? forumTopicsHtml;
   late StreamListener<bool> fabListener;
   late Stream<bool> fabIsVisible;
@@ -205,7 +205,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     cacheRefreshFailed = false;
     getMalApiContent();
     getMalApiHtmlContent();
-    getJikanVideos();
+    getExternalVideos();
     if (user.status != AuthStatus.AUTHENTICATED) {
       isCacheRefreshed = true;
     }
@@ -265,9 +265,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     }
   }
 
-  Future<void> getJikanVideos() async {
+  Future<void> getExternalVideos() async {
     try {
-      animeVideoV4 = await JikanHelper.getAnimeVideos(_id);
+      externalAnimeVideo = await ExternalApi.getAnimeVideos(_id);
       updateVisibleSections();
     } catch (e) {
       logDal(e);
@@ -381,7 +381,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
       relatedLinks: _scheduleData?.relatedLinks,
     );
     final vW = VideosWidget(
-      videos: animeVideoV4,
+      videos: externalAnimeVideo,
       horizPadding: horizPadding,
       endingSongs: contentDetailed?.endingSongs,
       openingSongs: contentDetailed?.openingSongs,
@@ -404,10 +404,10 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   bool get isAnimeVideosBlank {
-    if (animeVideoV4 == null) return true;
-    if (nullOrEmpty(animeVideoV4?.episodes) &&
-        nullOrEmpty(animeVideoV4?.musicVideos) &&
-        nullOrEmpty(animeVideoV4?.promo) &&
+    if (externalAnimeVideo == null) return true;
+    if (nullOrEmpty(externalAnimeVideo?.episodes) &&
+        nullOrEmpty(externalAnimeVideo?.musicVideos) &&
+        nullOrEmpty(externalAnimeVideo?.promo) &&
         nullOrEmpty(contentDetailed?.openingSongs) &&
         nullOrEmpty(contentDetailed?.endingSongs)) return true;
     return false;

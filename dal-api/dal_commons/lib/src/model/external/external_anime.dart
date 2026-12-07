@@ -1,14 +1,16 @@
+// Response models of the external API (Tenrai), which follows the Jikan v4 shape.
+//
 // To parse this JSON data, do
 //
-//     final jikanAnime = jikanAnimeFromJson(jsonString);
+//     final externalAnime = externalAnimeFromJson(jsonString);
 
 import 'dart:convert';
 
-JikanAnime jikanAnimeFromJson(String str) => JikanAnime.fromJson(json.decode(str));
+ExternalAnime externalAnimeFromJson(String str) => ExternalAnime.fromJson(json.decode(str));
 
-String jikanAnimeToJson(JikanAnime data) => json.encode(data.toJson());
+String externalAnimeToJson(ExternalAnime data) => json.encode(data.toJson());
 
-class JikanAnime {
+class ExternalAnime {
     final int? malId;
     final String? url;
     final Map<String, JImage>? images;
@@ -37,7 +39,7 @@ class JikanAnime {
     final String? background;
     final String? season;
     final int? year;
-    final JikanBroadcast? broadcast;
+    final ExternalBroadcast? broadcast;
     final List<JDemographic>? producers;
     final List<JDemographic>? licensors;
     final List<JDemographic>? studios;
@@ -46,7 +48,7 @@ class JikanAnime {
     final List<JDemographic>? themes;
     final List<JDemographic>? demographics;
 
-    JikanAnime({
+    ExternalAnime({
         this.malId,
         this.url,
         this.images,
@@ -85,7 +87,7 @@ class JikanAnime {
         this.demographics,
     });
 
-    factory JikanAnime.fromJson(Map<String, dynamic> json) => JikanAnime(
+    factory ExternalAnime.fromJson(Map<String, dynamic> json) => ExternalAnime(
         malId: json["mal_id"],
         url: json["url"],
         images: Map.from(json["images"]!).map((k, v) => MapEntry<String, JImage>(k, JImage.fromJson(v))),
@@ -114,7 +116,7 @@ class JikanAnime {
         background: json["background"],
         season: json["season"],
         year: json["year"],
-        broadcast: json["broadcast"] == null ? null : JikanBroadcast.fromJson(json["broadcast"]),
+        broadcast: json["broadcast"] == null ? null : ExternalBroadcast.fromJson(json["broadcast"]),
         producers: json["producers"] == null ? [] : List<JDemographic>.from(json["producers"]!.map((x) => JDemographic.fromJson(x))),
         licensors: json["licensors"] == null ? [] : List<JDemographic>.from(json["licensors"]!.map((x) => JDemographic.fromJson(x))),
         studios: json["studios"] == null ? [] : List<JDemographic>.from(json["studios"]!.map((x) => JDemographic.fromJson(x))),
@@ -236,20 +238,20 @@ class From {
     };
 }
 
-class JikanBroadcast {
+class ExternalBroadcast {
     final String? day;
     final String? time;
     final String? timezone;
     final String? string;
 
-    JikanBroadcast({
+    ExternalBroadcast({
         this.day,
         this.time,
         this.timezone,
         this.string,
     });
 
-    factory JikanBroadcast.fromJson(Map<String, dynamic> json) => JikanBroadcast(
+    factory ExternalBroadcast.fromJson(Map<String, dynamic> json) => ExternalBroadcast(
         day: json["day"],
         time: json["time"],
         timezone: json["timezone"],

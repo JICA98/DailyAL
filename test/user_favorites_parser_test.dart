@@ -56,8 +56,8 @@ const _profileHtml = '''
 </body></html>''';
 
 void main() {
-  UserFavV4 parsed(String html) =>
-      UserFavV4.fromJson(HtmlParsers.parseUserFavorites(parse(html)));
+  ExternalUserFavorites parsed(String html) =>
+      ExternalUserFavorites.fromJson(HtmlParsers.parseUserFavorites(parse(html)));
 
   test('anime and manga favorites keep id, title, type, year and picture', () {
     final favs = parsed(_profileHtml);

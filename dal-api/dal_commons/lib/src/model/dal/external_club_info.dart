@@ -1,4 +1,5 @@
-import 'commonV4.dart';
+// Response models of the external API (Tenrai), which follows the Jikan v4 shape.
+import 'external_common.dart';
 
 class Club implements DataUnion {
   int? malId;

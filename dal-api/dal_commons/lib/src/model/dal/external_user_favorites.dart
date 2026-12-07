@@ -1,25 +1,25 @@
-import 'commonV4.dart';
+import 'external_common.dart';
 
-class UserFavV4 implements DataUnion {
-  List<JikanSubDetailed>? anime;
-  List<JikanSubDetailed>? manga;
+class ExternalUserFavorites implements DataUnion {
+  List<ExternalSubDetailed>? anime;
+  List<ExternalSubDetailed>? manga;
   List<CharactersFav>? characters;
   List<PeopleFav>? people;
 
-  UserFavV4({this.anime, this.manga, this.characters, this.people});
+  ExternalUserFavorites({this.anime, this.manga, this.characters, this.people});
 
-  UserFavV4.fromJson(Map<String, dynamic>? json) {
+  ExternalUserFavorites.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     if (json['anime'] != null) {
       anime = [];
       json['anime'].forEach((v) {
-        anime?.add(JikanSubDetailed.fromJson(v));
+        anime?.add(ExternalSubDetailed.fromJson(v));
       });
     }
     if (json['manga'] != null) {
       manga = [];
       json['manga'].forEach((v) {
-        manga?.add(JikanSubDetailed.fromJson(v));
+        manga?.add(ExternalSubDetailed.fromJson(v));
       });
     }
     if (json['characters'] != null) {
@@ -47,7 +47,8 @@ class UserFavV4 implements DataUnion {
   }
 }
 
-class JikanSubDetailed {
+/// Favorite entry in the external API's (Tenrai, Jikan v4 shape) response.
+class ExternalSubDetailed {
   String? type;
   int? startYear;
   int? malId;
@@ -55,7 +56,7 @@ class JikanSubDetailed {
   Images? images;
   String? title;
 
-  JikanSubDetailed(
+  ExternalSubDetailed(
       {this.type,
       this.startYear,
       this.malId,
@@ -63,7 +64,7 @@ class JikanSubDetailed {
       this.images,
       this.title});
 
-  JikanSubDetailed.fromJson(Map<String, dynamic>? json) {
+  ExternalSubDetailed.fromJson(Map<String, dynamic>? json) {
     if (json == null) return;
     type = json['type'];
     startYear = json['start_year'];

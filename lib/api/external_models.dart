@@ -1,7 +1,7 @@
-/// Models for Jikan API v4 responses
+/// Models for the external API (Tenrai) responses, which follow the Jikan v4 shape.
 /// Specifically for anime statistics including score distribution
 
-class JikanAnimeStatistics {
+class ExternalAnimeStatistics {
   final int? watching;
   final int? completed;
   final int? onHold;
@@ -10,7 +10,7 @@ class JikanAnimeStatistics {
   final int? total;
   final List<ScoreStatistics>? scores;
 
-  JikanAnimeStatistics({
+  ExternalAnimeStatistics({
     this.watching,
     this.completed,
     this.onHold,
@@ -20,8 +20,8 @@ class JikanAnimeStatistics {
     this.scores,
   });
 
-  factory JikanAnimeStatistics.fromJson(Map<String, dynamic> json) {
-    return JikanAnimeStatistics(
+  factory ExternalAnimeStatistics.fromJson(Map<String, dynamic> json) {
+    return ExternalAnimeStatistics(
       watching: json['watching'],
       completed: json['completed'],
       onHold: json['on_hold'],

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikan_models.dart';
+import 'package:dailyanimelist/api/external_models.dart';
 import 'package:dailyanimelist/api/malconnect.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -12,7 +12,7 @@ import 'package:dailyanimelist/widgets/search/filtermodal.dart';
 import 'package:dal_commons/commons.dart';
 import 'package:dal_commons/dal_commons.dart';
 
-class JikanHelper {
+class ExternalApi {
   static Future<SearchResult> getGenre({
     int id = 1,
     String category = "anime",
@@ -25,7 +25,7 @@ class JikanHelper {
         ? CustomFilters.genresAnimeFilter
         : CustomFilters.genresMangaFilter)
       ..includedOptions = [genre];
-    return await jikanSearch(
+    return await search(
       '',
       category: category,
       filters: {'genres': filter},
@@ -34,75 +34,75 @@ class JikanHelper {
     );
   }
 
-  static Future<JikanV4Result<UserProfileV4>> getUserInfo(
+  static Future<ExternalResult<ExternalUserProfile>> getUserInfo(
       {bool fromCache = false,
       String? username,
       Function(dynamic)? onError}) async {
-    return JikanV4Result.fromJson(
+    return ExternalResult.fromJson(
       DataUnionType.user,
-      (await MalConnect.getContent('${CredMal.jikanV4}users/$username/full',
+      (await MalConnect.getContent('${CredMal.externalApiUrl}users/$username/full',
           withNoHeaders: true)),
     );
   }
 
-  static Future<JikanV4Result<About>> getUserAbout(String username) async {
-    return JikanV4Result.fromJson(
+  static Future<ExternalResult<About>> getUserAbout(String username) async {
+    return ExternalResult.fromJson(
         DataUnionType.about,
-        (await MalConnect.getContent('${CredMal.jikanV4}users/$username/about',
+        (await MalConnect.getContent('${CredMal.externalApiUrl}users/$username/about',
             withNoHeaders: true)));
   }
 
-  static Future<ClubV4List> getUserClubs(String username) async {
-    return JikanV4Result.fromJson(
+  static Future<ExternalClubList> getUserClubs(String username) async {
+    return ExternalResult.fromJson(
             DataUnionType.club,
             (await MalConnect.getContent(
-                '${CredMal.jikanV4}users/$username/clubs',
+                '${CredMal.externalApiUrl}users/$username/clubs',
                 withNoHeaders: true)))
-        .data as ClubV4List;
+        .data as ExternalClubList;
   }
 
-  static Future<UserFavV4> getUserFavorites(String username) async {
-    return JikanV4Result.fromJson(
+  static Future<ExternalUserFavorites> getUserFavorites(String username) async {
+    return ExternalResult.fromJson(
             DataUnionType.favorites,
             (await MalConnect.getContent(
-                '${CredMal.jikanV4}users/$username/favorites',
+                '${CredMal.externalApiUrl}users/$username/favorites',
                 withNoHeaders: true)))
-        .data as UserFavV4;
+        .data as ExternalUserFavorites;
   }
 
   static Future<UserUpdateList> getUserUpdates(String category, int id) async {
-    return JikanV4Result.fromJson(
+    return ExternalResult.fromJson(
             DataUnionType.userupdates,
             (await MalConnect.getContent(
-                '${CredMal.jikanV4}$category/$id/userupdates',
+                '${CredMal.externalApiUrl}$category/$id/userupdates',
                 withNoHeaders: true)))
         .data as UserUpdateList;
   }
 
   static Future<Club?> getClubInfo(int id) async {
-    return JikanV4Result.fromJson(
+    return ExternalResult.fromJson(
             DataUnionType.clubinfo,
-            (await MalConnect.getContent('${CredMal.jikanV4}clubs/$id',
+            (await MalConnect.getContent('${CredMal.externalApiUrl}clubs/$id',
                 withNoHeaders: true)))
         .data as Club?;
   }
 
-  static Future<AnimeVideoV4?> getAnimeVideos(int id) async {
-    return JikanV4Result.fromJson(
+  static Future<ExternalAnimeVideo?> getAnimeVideos(int id) async {
+    return ExternalResult.fromJson(
             DataUnionType.animevideo,
             (await MalConnect.getContent(
-              '${CredMal.jikanV4}anime/$id/videos',
+              '${CredMal.externalApiUrl}anime/$id/videos',
               withNoHeaders: true,
               useTimeout: true,
               retryOnFail: false,
               timeoutDuration: const Duration(seconds: 2),
             )))
-        .data as AnimeVideoV4?;
+        .data as ExternalAnimeVideo?;
   }
 
-  static Future<JikanAnimeStatistics?> getAnimeScoreStatistics(int id) async {
+  static Future<ExternalAnimeStatistics?> getAnimeScoreStatistics(int id) async {
     try {
-      final url = '${CredMal.jikanV4}anime/$id/statistics';
+      final url = '${CredMal.externalApiUrl}anime/$id/statistics';
       logDal('Fetching score statistics from: $url');
 
       final response = await MalConnect.getContent(
@@ -116,7 +116,7 @@ class JikanHelper {
       if (response != null && response is Map<String, dynamic>) {
         logDal('Score statistics response received, parsing...');
         // MalConnect.getContent already returns decoded JSON, no need to jsonDecode
-        final stats = JikanAnimeStatistics.fromJson(response['data']);
+        final stats = ExternalAnimeStatistics.fromJson(response['data']);
         logDal('Score statistics parsed successfully: ${stats.scores?.length ?? 0} scores');
         return stats;
       } else {
@@ -131,7 +131,7 @@ class JikanHelper {
 
   static const useNewApiFields = ['genre', 'genres_exclude'];
 
-  static Future<SearchResult> jikanSearch(String query,
+  static Future<SearchResult> search(String query,
       {String category = "character",
       bool fromCache = false,
       int pageNumber = 1,
@@ -139,7 +139,7 @@ class JikanHelper {
       Function(dynamic)? onError}) async {
     String custom = filterUrlBuilder(filters, category: category) ?? '';
     String url =
-        "get-jikan-search-$category-for-$query-$pageNumber-${custom ?? ""}";
+        "get-external-search-$category-for-$query-$pageNumber-${custom ?? ""}";
     if (fromCache) {
       var _result = SearchResult.fromJson(
           await CacheManager.instance.getCachedContent(url));
@@ -153,10 +153,10 @@ class JikanHelper {
     }
     var searchResult = SearchResult();
     try {
-      String v4Url =
-          '${CredMal.jikanV4}$category?q=${query ?? ''}&page=$pageNumber$custom';
-      logDal(v4Url);
-      var response = await MalConnect.retryGet(v4Url, Map());
+      String searchUrl =
+          '${CredMal.externalApiUrl}$category?q=${query ?? ''}&page=$pageNumber$custom';
+      logDal(searchUrl);
+      var response = await MalConnect.retryGet(searchUrl, Map());
       if (response != null && response.statusCode == 200) {
         Map<String, dynamic> result = jsonDecode(response.body) ?? {};
         return SearchResult(
@@ -186,8 +186,8 @@ class JikanHelper {
     final Node node;
 
     if (e is Map<String, dynamic> && contentTypes.contains(category)) {
-      final jikanAnime = JikanAnime.fromJson(e);
-      node = AnimeDetailed.fromJikanJson(jikanAnime);
+      final externalAnime = ExternalAnime.fromJson(e);
+      node = AnimeDetailed.fromExternalJson(externalAnime);
     } else {
       node = Node(
         id: e["mal_id"],

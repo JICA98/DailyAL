@@ -10,7 +10,8 @@ class Constants {
   ///Client Header
   static final String clientHeader = 'X-MAL-Client-ID';
 
-  static const String jikanV4 = "https://api.tenrai.org/v1/";
+  /// Third-party, no-login MAL data API. Responses use the Jikan v4 shape.
+  static const String externalApiUrl = "https://api.tenrai.org/v1/";
 }
 
 /// LOG-Config
@@ -204,7 +205,7 @@ extension StringExtension on String {
   }
 }
 
-List<String> jikanSearchTypes = ["character", "person"];
+List<String> externalSearchTypes = ["character", "person"];
 
 bool shouldUpdateContentServer({
   dynamic result,
