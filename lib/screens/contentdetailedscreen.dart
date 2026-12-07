@@ -98,6 +98,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   int pageIndex = 0;
   bool transition = false;
   bool showPromo = true;
+  static const _detailLoadTimeout = Duration(seconds: 30);
   bool isCacheRefreshed = false;
   bool isContentLoaded = false;
   bool cacheRefreshFailed = false;
@@ -226,8 +227,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   Future<void> getMalApiContent() async {
     try {
       final details = await (widget.category.equals('anime')
-          ? MalApi.getAnimeDetails(_id)
-          : MalApi.getMangaDetails(_id));
+              ? MalApi.getAnimeDetails(_id)
+              : MalApi.getMangaDetails(_id))
+          .timeout(_detailLoadTimeout);
       if (details.id == null) {
         _onLoadFailed();
         return;
