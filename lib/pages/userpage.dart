@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -27,6 +27,7 @@ import 'package:dailyanimelist/widgets/user/contentbuilder.dart';
 import 'package:dailyanimelist/widgets/user/signinpage.dart';
 import 'package:dailyanimelist/widgets/user/userchart.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 class _UserPagePref {
@@ -50,44 +51,44 @@ class _UserPagePref {
 
 List<int?> userStatusData(
   String category,
-  UserProfileV4? jikanUser,
+  ExternalUserProfile? externalUser,
   UserProf? userProf, [
   bool isSelf = true,
 ]) =>
     isSelf
         ? [
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.reading
+                ? externalUser?.statistics?.manga?.reading
                 : userProf?.animeStatistics?.numItemsWatching?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.completed
+                ? externalUser?.statistics?.manga?.completed
                 : userProf?.animeStatistics?.numItemsCompleted?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.onHold
+                ? externalUser?.statistics?.manga?.onHold
                 : userProf?.animeStatistics?.numItemsOnHold?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.dropped
+                ? externalUser?.statistics?.manga?.dropped
                 : userProf?.animeStatistics?.numItemsDropped?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.planToRead
+                ? externalUser?.statistics?.manga?.planToRead
                 : userProf?.animeStatistics?.numItemsPlanToWatch?.toInt(),
           ]
         : [
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.reading
-                : jikanUser?.statistics?.anime?.watching,
+                ? externalUser?.statistics?.manga?.reading
+                : externalUser?.statistics?.anime?.watching,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.completed
-                : jikanUser?.statistics?.anime?.completed,
+                ? externalUser?.statistics?.manga?.completed
+                : externalUser?.statistics?.anime?.completed,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.onHold
-                : jikanUser?.statistics?.anime?.onHold,
+                ? externalUser?.statistics?.manga?.onHold
+                : externalUser?.statistics?.anime?.onHold,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.dropped
-                : jikanUser?.statistics?.anime?.dropped,
+                ? externalUser?.statistics?.manga?.dropped
+                : externalUser?.statistics?.anime?.dropped,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.planToRead
-                : jikanUser?.statistics?.anime?.planToWatch,
+                ? externalUser?.statistics?.manga?.planToRead
+                : externalUser?.statistics?.anime?.planToWatch,
           ];
 
 class HeaderButton extends StatelessWidget {
@@ -190,7 +191,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   int socialIndex = 0;
   String username = "@me";
   Map<String, String> refreshKeyMap = {};
-  UserProfileV4? jikanUser;
+  ExternalUserProfile? externalUser;
   late AuthStatus previousStatus;
   Map<String, IconData> pageHeadersMap = {
     S.current.Collapse: Icons.keyboard_arrow_up,
@@ -241,13 +242,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     previousStatus = user.status;
     startOpeningAnimation();
     Future.delayed(Duration.zero).then((value) {
-      user.addListener(() {
-        if (mounted) setState(() {});
-        if (user.status != previousStatus &&
-            user.status == AuthStatus.AUTHENTICATED) {
-          getUserData();
-        }
-      });
+      if (mounted) user.addListener(_userListener);
     });
     if (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED)
       getUserData();
@@ -281,8 +276,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   void _setTabController(int initalIndex) {
+    final previous = controller;
     controller = TabController(
         length: tabLength, vsync: this, initialIndex: initalIndex);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
   }
 
   Future<void> get _userPrefFromCache async {
@@ -350,7 +349,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   void getUserData() async {
-    getUserProfile(refreshJikanFutures: true, fromCache: false);
+    getUserProfile(refreshExternalFutures: true, fromCache: false);
   }
 
   startOpeningAnimation() {
@@ -364,11 +363,11 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   getUserProfile(
-      {bool fromCache = true, bool refreshJikanFutures = false}) async {
+      {bool fromCache = true, bool refreshExternalFutures = false}) async {
     if (!fromCache & mounted) {
       setState(() {
         userProf = null;
-        jikanUser = null;
+        externalUser = null;
       });
     }
     try {
@@ -381,7 +380,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
         _username = userProf!.name!;
         if (mounted) setState(() {});
       }
-      jikanUser = ((await JikanHelper.getUserInfo(
+      externalUser = ((await ExternalApi.getUserInfo(
               username: _username, fromCache: fromCache))
           .data);
       if (mounted) setState(() {});
@@ -428,11 +427,21 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     }
   }
 
+  void _userListener() {
+    if (mounted) setState(() {});
+    if (user.status != previousStatus &&
+        user.status == AuthStatus.AUTHENTICATED) {
+      getUserData();
+    }
+  }
+
   @override
   void dispose() {
+    user.removeListener(_userListener);
     super.dispose();
     controller?.dispose();
     scrollController?.dispose();
+    pageController?.dispose();
     animeCountListener.dispose();
     mangaCountListener.dispose();
   }
@@ -491,10 +500,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   String get currRefKey => allListHeaders[controller!.index];
 
   String get actualUsername =>
-      jikanUser?.username ?? userProf?.name ?? username;
+      externalUser?.username ?? userProf?.name ?? username;
 
-  int? get userId => userProf?.id ?? jikanUser?.malId;
-  bool get callJikanApi => actualUsername.notEquals('@me');
+  int? get userId => userProf?.id ?? externalUser?.malId;
+  bool get callExternalApi => actualUsername.notEquals('@me');
 
   Widget userPaged() {
     if (!widget.isSelf) {
@@ -532,6 +541,14 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     );
   }
 
+  /// Desktop adds a Scrollbar to every list, which asserts when the parent's
+  /// controller is shared with the tab lists; touch keeps the original wiring.
+  bool get _isDesktop => const {
+        TargetPlatform.linux,
+        TargetPlatform.windows,
+        TargetPlatform.macOS,
+      }.contains(defaultTargetPlatform);
+
   TabBarView _tabBarView() {
     return TabBarView(
       controller: controller,
@@ -544,7 +561,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
               refreshKey: refreshKeyMap[e],
               listPadding:
                   widget.isSelf ? null : const EdgeInsets.only(top: 60.0),
-              controller: widget.controller,
+              controller: _isDesktop ? null : widget.controller,
               customFuture: (input) => _getContentListFuture(input, e),
               countChange: (count) async => _updateChange(e, count),
             ),
@@ -701,8 +718,8 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 140,
                     width: 140,
                     showTitle: true,
-                    username: (userProf?.name ?? jikanUser?.username),
-                    gender: userProf?.gender ?? jikanUser?.gender,
+                    username: (userProf?.name ?? externalUser?.username),
+                    gender: userProf?.gender ?? externalUser?.gender,
                     data: _userStatusData,
                     category: category,
                     imageUrl: userimageUrl,
@@ -715,8 +732,8 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (jikanUser?.location != null &&
-                      jikanUser!.location!.isNotBlank)
+                  if (externalUser?.location != null &&
+                      externalUser!.location!.isNotBlank)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -728,9 +745,9 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                         Container(
                           constraints: BoxConstraints(maxWidth: 120),
                           child: ToolTipButton(
-                            message: "${jikanUser?.location ?? "?"}",
+                            message: "${externalUser?.location ?? "?"}",
                             padding: EdgeInsets.only(left: 5),
-                            child: title("${jikanUser?.location ?? "?"}",
+                            child: title("${externalUser?.location ?? "?"}",
                                 textOverflow: TextOverflow.ellipsis),
                           ),
                         ),
@@ -743,7 +760,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      title(jikanUser?.username ?? userProf?.name ?? username,
+                      title(externalUser?.username ?? userProf?.name ?? username,
                           opacity: 1, fontSize: 20),
                       if (actualUsername.isNotBlank &&
                           !actualUsername.equals("@me"))
@@ -778,12 +795,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                         overflow: TextOverflow.ellipsis,
                         text: TextSpan(
                             text: (category.equals("anime")
-                                    ? (jikanUser?.statistics?.anime?.meanScore
+                                    ? (externalUser?.statistics?.anime?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         userProf?.animeStatistics?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         "?")
-                                    : (jikanUser?.statistics?.manga?.meanScore
+                                    : (externalUser?.statistics?.manga?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         "?")) +
                                 " ",
@@ -792,13 +809,13 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                               TextSpan(
                                 text: "(" +
                                     (category.equals("anime")
-                                        ? (jikanUser?.statistics?.anime
+                                        ? (externalUser?.statistics?.anime
                                                 ?.totalEntries
                                                 ?.toStringAsFixed(0) ??
                                             userProf?.animeStatistics?.numItems
                                                 ?.toStringAsFixed(0) ??
                                             "?")
-                                        : (jikanUser?.statistics?.manga
+                                        : (externalUser?.statistics?.manga
                                                 ?.totalEntries
                                                 ?.toStringAsFixed(0) ??
                                             "?")) +
@@ -813,12 +830,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 15,
                   ),
                   title((category.equals("anime")
-                          ? (jikanUser?.statistics?.anime?.daysWatched
+                          ? (externalUser?.statistics?.anime?.daysWatched
                                   ?.toStringAsFixed(2) ??
                               userProf?.animeStatistics?.numDaysWatched
                                   ?.toStringAsFixed(2) ??
                               "?")
-                          : (jikanUser?.statistics?.manga?.daysRead
+                          : (externalUser?.statistics?.manga?.daysRead
                                   ?.toStringAsFixed(2) ??
                               "?")) +
                       " Days"),
@@ -826,18 +843,18 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 5,
                   ),
                   title(category.equals("anime")
-                      ? ((jikanUser?.statistics?.anime?.episodesWatched
+                      ? ((externalUser?.statistics?.anime?.episodesWatched
                                   ?.toString() ??
                               userProf?.animeStatistics?.numEpisodes
                                   ?.toStringAsFixed(0) ??
                               "0") +
                           " Eps")
-                      : ((jikanUser?.statistics?.manga?.chaptersRead
+                      : ((externalUser?.statistics?.manga?.chaptersRead
                                       ?.toString() ??
                                   "0") +
                               " Chps") +
                           " - " +
-                          (jikanUser?.statistics?.manga?.volumesRead
+                          (externalUser?.statistics?.manga?.volumesRead
                                   ?.toString() ??
                               "0") +
                           " Vols"),
@@ -866,10 +883,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   List<int?> get _userStatusData =>
-      userStatusData(category, jikanUser, userProf, username.equals("@me"));
+      userStatusData(category, externalUser, userProf, username.equals("@me"));
 
   String? get userimageUrl =>
-      userProf?.picture ?? jikanUser?.images?.jpg?.imageUrl;
+      userProf?.picture ?? externalUser?.images?.jpg?.imageUrl;
 
   PreferredSizeWidget animeBodyHeader() {
     return PreferredSize(

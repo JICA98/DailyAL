@@ -10,8 +10,8 @@ class BookMarks {
   Map<String, Node> manga;
   Map<String, Featured> news;
   Map<String, Featured> featured;
-  Map<String, CharacterV4Data> character;
-  Map<String, PeopleV4Data> person;
+  Map<String, ExternalCharacterData> character;
+  Map<String, ExternalPeopleData> person;
   Map<String, UserProf> malUser;
   Map<String, ForumTopicsData> forumTopics;
   Map<String, InterestStack> interestStacks;
@@ -65,8 +65,8 @@ class BookMarks {
       news: fromTJson(map['news'], (e) => Featured.fromJson(e)),
       featured: fromTJson(map['featured'], (e) => Featured.fromJson(e)),
       character:
-          fromTJson(map['character'], (e) => CharacterV4Data.fromJson(e)),
-      person: fromTJson(map['person'], (e) => PeopleV4Data.fromJson(e)),
+          fromTJson(map['character'], (e) => ExternalCharacterData.fromJson(e)),
+      person: fromTJson(map['person'], (e) => ExternalPeopleData.fromJson(e)),
       clubs: fromTJson(map['clubs'], (e) => ClubHtml.fromJson(e)),
       forumTopics: fromTJson(
           map['forumTopics'],

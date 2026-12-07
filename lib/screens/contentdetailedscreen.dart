@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/cache/history_data.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -28,6 +28,7 @@ import 'package:dailyanimelist/screens/moreinfo.dart';
 import 'package:dailyanimelist/screens/plainscreen.dart';
 import 'package:dailyanimelist/user/anime_manga_tab_pref.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/center_section.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:dailyanimelist/widgets/autosize_copy_text.dart';
@@ -97,6 +98,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   int pageIndex = 0;
   bool transition = false;
   bool showPromo = true;
+  static const _detailLoadTimeout = Duration(seconds: 30);
   bool isCacheRefreshed = false;
   bool isContentLoaded = false;
   bool cacheRefreshFailed = false;
@@ -105,7 +107,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   TitleLang titleLang = TitleLang.ro;
   dynamic contentDetailed;
   AnimeDetailedHtml? animeDetailedHtml;
-  AnimeVideoV4? animeVideoV4;
+  ExternalAnimeVideo? externalAnimeVideo;
   ForumTopicsHtml? forumTopicsHtml;
   late StreamListener<bool> fabListener;
   late Stream<bool> fabIsVisible;
@@ -137,11 +139,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     };
   }
 
-  // State variable to track user-resized width
-  double? _userDefinedLeftPanelWidth;
-
-  double get _currentLeftPanelWidth =>
-      _userDefinedLeftPanelWidth ?? _leftPanelWidth;
+  // The user-resized width; a notifier so dragging only relayouts the panes
+  // instead of rebuilding the whole screen.
+  final ValueNotifier<double?> _userDefinedLeftPanelWidth = ValueNotifier(null);
 
   double get _maxLeftPanelWidth {
     return switch (_screenSize) {
@@ -173,6 +173,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     isAnime = widget.category.equals("anime");
     titleLang = user.pref.preferredAnimeTitle;
     _autoScrollController = AutoScrollController();
+    _autoScrollController?.addListener(_syncTabWithScroll);
     _addFabListener();
     Future.delayed(Duration.zero).then((_) {
       getPageContent();
@@ -201,25 +202,44 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   getPageContent() {
-    try {
-      getMalApiContent();
-      getMalApiHtmlContent();
-      getJikanVideos();
-      if (user.status != AuthStatus.AUTHENTICATED) {
-        isCacheRefreshed = true;
-      }
-    } catch (e) {
-      showToast(S.current.Couldnt_connect_network);
-      cacheRefreshFailed = true;
-      if (mounted) setState(() {});
-      logDal(e);
+    cacheRefreshFailed = false;
+    getMalApiContent();
+    getMalApiHtmlContent();
+    getExternalVideos();
+    if (user.status != AuthStatus.AUTHENTICATED) {
+      isCacheRefreshed = true;
     }
   }
 
-  void getMalApiContent() async {
-    contentDetailed = await (widget.category.equals('anime')
-        ? MalApi.getAnimeDetails(_id)
-        : MalApi.getMangaDetails(_id));
+  void _retryLoad() {
+    if (!mounted) return;
+    setState(() {
+      cacheRefreshFailed = false;
+    });
+    getPageContent();
+  }
+
+  void _onLoadFailed() {
+    cacheRefreshFailed = true;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> getMalApiContent() async {
+    try {
+      final details = await (widget.category.equals('anime')
+              ? MalApi.getAnimeDetails(_id)
+              : MalApi.getMangaDetails(_id))
+          .timeout(_detailLoadTimeout);
+      if (details.id == null) {
+        _onLoadFailed();
+        return;
+      }
+      contentDetailed = details;
+    } catch (e) {
+      logDal(e);
+      _onLoadFailed();
+      return;
+    }
     await _setScheduleData();
     setStatus();
     updateVisibleSections();
@@ -227,21 +247,56 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   Future<void> _setScheduleData() async {
-    _scheduleData = (await DalApi.i.scheduleForMalIds)[_id];
+    try {
+      _scheduleData = (await DalApi.i.scheduleForMalIds)[_id];
+    } catch (e) {
+      logDal(e);
+    }
   }
 
-  void getMalApiHtmlContent() async {
-    animeDetailedHtml =
-        (await DalApi.i.getContent(widget.category, _id, htmlOnly: true)).html;
-    updateVisibleSections();
+  Future<void> getMalApiHtmlContent() async {
+    try {
+      animeDetailedHtml =
+          (await DalApi.i.getContent(widget.category, _id, htmlOnly: true))
+              .html;
+      updateVisibleSections();
+    } catch (e) {
+      logDal(e);
+    }
   }
 
-  void getJikanVideos() async {
-    animeVideoV4 = await JikanHelper.getAnimeVideos(_id);
-    updateVisibleSections();
+  Future<void> getExternalVideos() async {
+    try {
+      externalAnimeVideo = await ExternalApi.getAnimeVideos(_id);
+      updateVisibleSections();
+    } catch (e) {
+      logDal(e);
+    }
+  }
+
+  Widget get _loadFailedBody {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              S.current.Error_Loading_Content,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(
+              onPressed: _retryLoad,
+              child: Text(S.current.refresh),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void updateVisibleSections() {
+    if (!mounted) return;
     visibleSections = widget.category.equals("anime")
         ? _animeVisibleSections
         : widget.category.equals("manga")
@@ -249,18 +304,24 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
             : [];
     visibleTabSections =
         visibleSections.where((e) => e.isTab).map((e) => e.title).toList();
+    final previousTabController = _tabController;
     _tabController = TabController(
         length: visibleTabSections.length, vsync: this, initialIndex: 0);
+    if (previousTabController != null) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => previousTabController.dispose());
+    }
     _globalKeys = List.generate(
       visibleSections.length,
       (index) => GlobalKey(debugLabel: index.toString()),
     );
-    _autoScrollController?.addListener(() {
-      if (_tabController != null) {
-        _tabController!.index = _getCenterItemIndex();
-      }
-    });
     if (mounted) setState(() {});
+  }
+
+  void _syncTabWithScroll() {
+    if (_tabController != null) {
+      _tabController!.index = _getCenterItemIndex();
+    }
   }
 
   setStatus() {
@@ -276,9 +337,12 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   @override
   void dispose() {
     super.dispose();
+    _autoScrollController?.removeListener(_syncTabWithScroll);
     _autoScrollController?.dispose();
     _tabController?.dispose();
+    bodyHeaderController.dispose();
     fabListener.dispose();
+    _userDefinedLeftPanelWidth.dispose();
   }
 
   List<VisibleSection> get _animeVisibleSections {
@@ -317,7 +381,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
       relatedLinks: _scheduleData?.relatedLinks,
     );
     final vW = VideosWidget(
-      videos: animeVideoV4,
+      videos: externalAnimeVideo,
       horizPadding: horizPadding,
       endingSongs: contentDetailed?.endingSongs,
       openingSongs: contentDetailed?.openingSongs,
@@ -340,10 +404,10 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   bool get isAnimeVideosBlank {
-    if (animeVideoV4 == null) return true;
-    if (nullOrEmpty(animeVideoV4?.episodes) &&
-        nullOrEmpty(animeVideoV4?.musicVideos) &&
-        nullOrEmpty(animeVideoV4?.promo) &&
+    if (externalAnimeVideo == null) return true;
+    if (nullOrEmpty(externalAnimeVideo?.episodes) &&
+        nullOrEmpty(externalAnimeVideo?.musicVideos) &&
+        nullOrEmpty(externalAnimeVideo?.promo) &&
         nullOrEmpty(contentDetailed?.openingSongs) &&
         nullOrEmpty(contentDetailed?.endingSongs)) return true;
     return false;
@@ -983,8 +1047,10 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
     return Row(
       children: [
         // Left pane - Fixed details
-        SizedBox(
-          width: _currentLeftPanelWidth,
+        ValueListenableBuilder<double?>(
+          valueListenable: _userDefinedLeftPanelWidth,
+          builder: (context, userWidth, child) =>
+              SizedBox(width: userWidth ?? _leftPanelWidth, child: child),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -1041,13 +1107,11 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
           cursor: SystemMouseCursors.resizeColumn,
           child: GestureDetector(
             onHorizontalDragUpdate: (details) {
-              setState(() {
-                double newWidth =
-                    (_userDefinedLeftPanelWidth ?? _leftPanelWidth) +
-                        details.delta.dx;
-                _userDefinedLeftPanelWidth =
-                    newWidth.clamp(_minLeftPanelWidth, _maxLeftPanelWidth);
-              });
+              final newWidth =
+                  (_userDefinedLeftPanelWidth.value ?? _leftPanelWidth) +
+                      details.delta.dx;
+              _userDefinedLeftPanelWidth.value =
+                  newWidth.clamp(_minLeftPanelWidth, _maxLeftPanelWidth);
             },
             child: Container(
               width: 8,
@@ -1130,7 +1194,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
 
   Widget _buildTabletContentBody() {
     if (contentDetailed == null) {
-      return const SliverWrapper(const SysonpsisWidget());
+      return cacheRefreshFailed
+          ? SliverWrapper(_loadFailedBody)
+          : const SliverWrapper(const SysonpsisWidget());
     }
 
     // Filter out sections shown in left pane
@@ -1192,7 +1258,7 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
         flexibleSpace: FlexibleSpaceBar(
           collapseMode: CollapseMode.pin,
           background: ShimmerConditionally(
-            showShimmer: contentDetailed == null,
+            showShimmer: contentDetailed == null && !cacheRefreshFailed,
             child: animeHeader,
             baseColor: Theme.of(context).scaffoldBackgroundColor,
             highlightColor:
@@ -1250,6 +1316,13 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   }
 
   FloatingActionButton _floatingActionBtn() {
+    if (contentDetailed == null && cacheRefreshFailed) {
+      return FloatingActionButton(
+        heroTag: 'retry-floating',
+        onPressed: _retryLoad,
+        child: const Icon(Icons.refresh),
+      );
+    }
     if (contentDetailed == null || !isCacheRefreshed) {
       return FloatingActionButton(
         child: loadingCenter(),
@@ -1306,7 +1379,9 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
 
   Widget get contentDetailedBody {
     if (contentDetailed == null) {
-      return const SliverWrapper(const SysonpsisWidget());
+      return cacheRefreshFailed
+          ? SliverWrapper(_loadFailedBody)
+          : const SliverWrapper(const SysonpsisWidget());
     }
     return SliverList(
         delegate: SliverChildBuilderDelegate(
@@ -1385,29 +1460,17 @@ class _ContentDetailedScreenState extends State<ContentDetailedScreen>
   /// Got from https://medium.com/@tkarmakar27112000/renderbox-in-flutter-locating-center-widget-in-a-listview-builder-d00499059f19
   int _getCenterItemIndex() {
     final [_, listViewBottom, listViewCenter] = _listViewBoundaries();
-
-    for (var i = 0; i < visibleTabSections.length; i++) {
-      var itemTop = 0.0;
-      var itemBottom = 0.0;
-      try {
-        final itemBox =
-            _globalKeys[i].currentContext!.findRenderObject() as RenderBox?;
-        itemTop = itemBox!.localToGlobal(Offset.zero).dy;
-        itemBottom = itemTop + itemBox.size.height;
-      } catch (e) {
-        // handle exception if item is not visible
-      }
-
-      if (itemTop > listViewBottom) {
-        break;
-      }
-
-      if (itemTop <= listViewCenter && itemBottom >= listViewCenter) {
-        return i;
-      }
-    }
-
-    return 0; // if no item is in the center of the screen
+    return centerSectionIndex(
+      count: visibleTabSections.length,
+      viewBottom: listViewBottom,
+      viewCenter: listViewCenter,
+      boundsAt: (i) {
+        final box = _globalKeys[i].currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.hasSize) return null;
+        final top = box.localToGlobal(Offset.zero).dy;
+        return (top: top, bottom: top + box.size.height);
+      },
+    );
   }
 
   Widget langChangeWidget() {

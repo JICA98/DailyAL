@@ -260,6 +260,13 @@ class _HomePageEditPreferenceState extends State<HomePageEditPreference> {
     updateForm();
   }
 
+  @override
+  void dispose() {
+    focusNode.dispose();
+    controller.dispose();
+    super.dispose();
+  }
+
   void updateForm({bool buildTitle = true}) {
     if (buildTitle) apiPref.value.title = HomePageUtils().titleBuilder(apiPref);
     controller.text = apiPref.value.title;

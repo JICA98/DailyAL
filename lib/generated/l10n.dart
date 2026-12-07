@@ -1369,6 +1369,16 @@ class S {
     return Intl.message('No Content', name: 'No_Content', desc: '', args: []);
   }
 
+  /// `Couldn't load content`
+  String get Error_Loading_Content {
+    return Intl.message(
+      'Couldn\'t load content',
+      name: 'Error_Loading_Content',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Load More`
   String get Load_More {
     return Intl.message('Load More', name: 'Load_More', desc: '', args: []);

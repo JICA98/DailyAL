@@ -167,6 +167,7 @@
     "last_seen": "last seen",
     "Sort_the_list_based_on": "Sort the list based on",
     "No_Content": "No Content",
+    "Error_Loading_Content": "Couldn't load content",
     "Load_More": "Load More",
     "No_More_found": "No More found!",
     "Account_fetch_details": "Trying to fetch your account details",

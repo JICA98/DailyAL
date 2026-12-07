@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
 import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/malforum.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -152,7 +153,7 @@ class _ForumTopicsScreenLessState extends State<ForumTopicsScreenLess> {
   }
 
   Widget _buildList(bool isTablet) {
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       key: _listKey,
       onRefresh: () async {
         refKey = MalAuth.codeChallenge(10);

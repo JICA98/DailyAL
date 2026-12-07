@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -475,7 +476,7 @@ Center _logoImage([double? height = 40.0, double? width = 40.0]) {
       child: Container(
         height: height,
         width: width,
-        child: Image.asset("assets/images/dal-black-bg.png"),
+        child: Image(image: appLogoImage),
       ),
     ),
   );
@@ -1076,6 +1077,7 @@ Future<dynamic> showContentEditSheet(
               child: ContentEditWidget(
                 category: category,
                 showAdditional: true,
+                centerWhenWide: true,
                 contentDetailed: content,
                 isCacheRefreshed: true,
                 updateCache: updateCache,
@@ -1283,8 +1285,34 @@ Widget _spoilerWidget(ExtensionContext c, BuildContext context) {
   );
 }
 
+String? _enclosingLink(dom.Element? element) {
+  dom.Node? node = element?.parent;
+  while (node != null) {
+    if (node is dom.Element && node.localName == 'a') {
+      final href = node.attributes['href'];
+      if (href != null && href.trim().isNotEmpty) return href.trim();
+    }
+    node = node.parent;
+  }
+  return null;
+}
+
+Future<void> _openImageLink(String href, BuildContext context) async {
+  final uri = Uri.tryParse(href);
+  final host = uri?.host ?? '';
+  if (uri != null && (host.isEmpty || host.endsWith('myanimelist.net'))) {
+    final widget = await DalPathUtils.handleUri(uri, context);
+    if (widget != null && context.mounted) {
+      gotoPage(context: context, newPage: widget);
+    }
+  } else {
+    launchURLWithConfirmation(href, context: context);
+  }
+}
+
 Widget onHtmlImageBuilder(ExtensionContext rc, BuildContext context) {
   final url = rc.attributes["src"] ?? "";
+  final link = _enclosingLink(rc.element);
   return ConstrainedBox(
     constraints: BoxConstraints(maxHeight: 300.0),
     child: Padding(
@@ -1293,7 +1321,9 @@ Widget onHtmlImageBuilder(ExtensionContext rc, BuildContext context) {
         children: [
           Expanded(
               child: GestureDetector(
-            onTap: () => zoomInImage(context, url),
+            onTap: link != null
+                ? () => _openImageLink(link, context)
+                : () => zoomInImage(context, url),
             child: CachedNetworkImage(imageUrl: url),
           ))
         ],

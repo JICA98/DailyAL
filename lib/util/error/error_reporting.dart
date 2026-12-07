@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/util/error/error_details.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/foundation.dart';
@@ -18,6 +17,12 @@ class ErrorReporting {
       FlutterError.presentError(details);
       await _processError(details);
     };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      final details = FlutterErrorDetails(exception: error, stack: stack);
+      FlutterError.presentError(details);
+      _processError(details).catchError((Object e) => logDal(e));
+      return true;
+    };
   }
 
   static Future<void> _processError(FlutterErrorDetails details) async {
@@ -25,11 +30,7 @@ class ErrorReporting {
     final loggingEnabled = (config)?.errorLogging;
     final includeSilent = !details.silent || (config?.includeSilent ?? false);
     if (loggingEnabled != null && loggingEnabled && includeSilent) {
-      UserProf? prof;
-      try {
-        prof = await MalUser.getUserInfo(fromCache: true);
-      } catch (e) {}
-      await _pushError(_toError(details, prof?.name).toJson());
+      await _pushError(_toError(details).toJson());
     }
   }
 
@@ -46,7 +47,7 @@ class ErrorReporting {
     await _processError(details);
   }
 
-  static ErrorDetails _toError(FlutterErrorDetails details, String? name) {
+  static ErrorDetails _toError(FlutterErrorDetails details) {
     return ErrorDetails(
       details.stack.toString(),
       details.exception.toString(),
@@ -54,7 +55,7 @@ class ErrorReporting {
       details.silent.toString(),
       details.summary.toString(),
       DateTime.now().toIso8601String(),
-      name,
+      null,
       _versionNo,
     );
   }

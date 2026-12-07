@@ -1,13 +1,13 @@
-import 'commonV4.dart';
+import 'external_common.dart';
 
-class AnimeVideoV4 implements DataUnion {
+class ExternalAnimeVideo implements DataUnion {
   List<Promo>? promo;
   List<Episodes>? episodes;
   List<MusicVideos>? musicVideos;
 
-  AnimeVideoV4({this.promo, this.episodes, this.musicVideos});
+  ExternalAnimeVideo({this.promo, this.episodes, this.musicVideos});
 
-  AnimeVideoV4.fromJson(Map<String, dynamic> json) {
+  ExternalAnimeVideo.fromJson(Map<String, dynamic> json) {
     if (json == null) return;
     if (json['promo'] != null) {
       promo = [];

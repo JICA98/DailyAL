@@ -68,6 +68,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
     }
     return CFutureBuilder<UserProf?>(
       loadingChild: _buildAvatarPlaceholder(isSelected),
+      onError: (_) {},
       future: MalUser.getUserInfo(
           fields: ["anime_statistics", "manga_statistics"], fromCache: true),
       done: (userProf) {

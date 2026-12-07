@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/auth/auth.dart';
@@ -87,6 +88,13 @@ class _UserContentBuilderState extends State<UserContentBuilder>
     _searchController.addListener(() {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchNode.dispose();
+    super.dispose();
   }
 
   @override
@@ -194,7 +202,7 @@ class _UserContentBuilderState extends State<UserContentBuilder>
   @override
   Widget build(BuildContext context) {
     if (_sortFilterDisplay == null) return loadingCenterColored;
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: _refresh,
       child: Stack(
         children: [

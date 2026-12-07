@@ -1,7 +1,8 @@
+import 'package:dailyanimelist/util/genre_lookup.dart';
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/api/malforum.dart';
 import 'package:dailyanimelist/api/maluser.dart';
@@ -121,13 +122,12 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     "featured",
     "news"
   ];
-  static const jikanTypeConv = {'character': 'characters', 'person': 'people'};
+  static const externalTypeConv = {'character': 'characters', 'person': 'people'};
 
   TextEditingController _searchController = new TextEditingController();
 
   late TabController tabController;
   late StreamListener<String> _searchTextListener;
-  late Future<SearchResult> _seasonResult;
   late SortFilterDisplay _sortFilterDisplay;
 
   bool _initDone = false;
@@ -156,11 +156,6 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
 
     tabController = TabController(
         initialIndex: 0, length: allSectionSearch.length, vsync: this);
-    _seasonResult = MalApi.getCurrentSeason(
-      fields: ["my_list_status,alternative_titles"],
-      fromCache: true,
-      limit: 500,
-    );
     _searchController.addListener(() {
       _searchTextListener.update(_searchController.text);
     });
@@ -359,20 +354,12 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
       {bool fromCache = true, int page = 1, bool concat = false}) async {
     var split = query?.split("@") ?? [];
     String _category = split[1];
-    int id = 1;
     category = _category;
     var _q =
         split[0].replaceAll("_", " ").capitalizeAll()!.replaceAll(" ", "_");
+    final id = genreIdForSearch(_category, _q);
 
-    if (_category.equals("anime")) {
-      id = Mal.animeGenres.keys
-          .elementAt(Mal.animeGenres.values.toList().indexOf(_q));
-    } else {
-      id = Mal.mangaGenres.keys
-          .elementAt(Mal.animeGenres.values.toList().indexOf(_q));
-    }
-
-    searchResult = await JikanHelper.getGenre(
+    searchResult = await ExternalApi.getGenre(
         id: id, fromCache: fromCache, category: _category, page: page);
     if (concat) {
       if (nullOrEmpty(searchResult?.data)) {
@@ -397,11 +384,15 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     results = searchResult?.data ?? [];
   }
 
+  int _searchId = 0;
+
   Future<void> startSearch(String query,
       {bool isSpecialQuery = false, bool fromCache = true}) async {
     if (stage == SearchStage.started) {
       return;
     }
+    final searchId = ++_searchId;
+    bool isStale() => searchId != _searchId;
     if (fromCache && user.status == AuthStatus.AUTHENTICATED) {
       fromCache = false;
     }
@@ -428,13 +419,19 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
 
     try {
       if (query.startsWith("#")) {
-        if (!await startSpecialSearch(query.replaceFirst("#", ""))) {
+        final specialStarted =
+            await startSpecialSearch(query.replaceFirst("#", ""));
+        if (isStale()) return;
+        if (!specialStarted) {
           stage = SearchStage.notstarted;
           return;
         }
       } else {
+        SearchResult? fetched;
         if (category.equals("all")) {
-          searchResult = await MalApi.searchAllCategories(query);
+          final allResult = await MalApi.searchAllCategories(query);
+          if (isStale()) return;
+          searchResult = allResult;
           generateAllSectionList();
           if (mounted)
             setState(() {
@@ -443,25 +440,25 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
           startAnimation();
           return;
         } else if (category.equals("forum")) {
-          searchResult = await MalForum.getForumTopics(
+          fetched = await MalForum.getForumTopics(
               q: query,
               fromCache: fromCache,
               limit: 31,
               filters: _filterOutputs);
         } else if (category.equals("club")) {
-          searchResult = await MalApi.searchClubs(query);
+          fetched = await MalApi.searchClubs(query);
         } else if (category.equals("user")) {
-          searchResult =
+          fetched =
               await MalUser.searchUser(query, filters: _filterOutputs);
-          handleUserSearchResult(query, searchResult);
+          handleUserSearchResult(query, fetched);
         } else if (["featured", "news"].contains(category)) {
-          searchResult = await DalApi.i.searchFeaturedArticles(
+          fetched = await DalApi.i.searchFeaturedArticles(
             query: query,
             category: category,
             tag: _filterOutputs['tags']?.value,
           );
         } else if (category.equals('interest_stack')) {
-          searchResult = await DalApi.i.searchInterestStacks(
+          fetched = await DalApi.i.searchInterestStacks(
             query: query,
             type: _filterOutputs['type']?.apiValues?.elementAt(
                 (_filterOutputs['type']
@@ -469,17 +466,17 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                     ?.indexOf(_filterOutputs['type']!.value!))!),
           );
         } else if (_filterOutputs.isNotEmpty ||
-            jikanSearchTypes.contains(category)) {
-          searchResult = await JikanHelper.jikanSearch(query,
-              category: jikanTypeConv[category] ?? category,
+            externalSearchTypes.contains(category)) {
+          fetched = await ExternalApi.search(query,
+              category: externalTypeConv[category] ?? category,
               fromCache: true,
               filters: _filterOutputs);
         } else {
           if (int.tryParse(query) != null) {
-            searchResult =
+            fetched =
                 await MalApi.searchById(int.tryParse(query)!, category);
           } else {
-            searchResult = await MalApi.searchForContent(query,
+            fetched = await MalApi.searchForContent(query,
                 category: category,
                 fromCache: fromCache,
                 limit: 31,
@@ -488,16 +485,19 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                 ]);
           }
         }
-        if (stage != SearchStage.started) {
+        if (isStale() || stage != SearchStage.started) {
           return;
         }
+        searchResult = fetched;
         results = searchResult?.data ?? [];
       }
     } catch (e) {
+      if (isStale()) return;
       showToast(S.current.Couldnt_connect_network);
       logDal(e);
     }
 
+    if (isStale()) return;
     if (searchResult?.data != null && searchResult!.data!.isNotEmpty) {
       stage = SearchStage.loaded;
     } else {
@@ -559,10 +559,10 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
                     ?.values
                     ?.indexOf(_filterOutputs['type']!.value!))!),
           );
-        } else if (jikanSearchTypes.contains(category) ||
+        } else if (externalSearchTypes.contains(category) ||
             _filterOutputs.isNotEmpty) {
-          _searchResult = await JikanHelper.jikanSearch(query ?? "",
-              category: jikanTypeConv[category] ?? category,
+          _searchResult = await ExternalApi.search(query ?? "",
+              category: externalTypeConv[category] ?? category,
               fromCache: fromCache,
               filters: _filterOutputs,
               pageNumber: int.tryParse(searchResult!.paging!.next!) ?? 1);
@@ -593,6 +593,9 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
   void dispose() {
     _searchController.dispose();
     _searchTextListener.dispose();
+    tabController.dispose();
+    focusNode.dispose();
+    scrollController.dispose();
     super.dispose();
   }
 
@@ -752,12 +755,7 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
             builder: (_, snap) {
               final text = snap.data;
               if (text != null && text.isNotBlank) {
-                return CFutureBuilder(
-                  future: _seasonResult,
-                  done: (_snap) => _animeTypeSearch(
-                      text, _snap.data, data, autoCompleteCacheLoaded),
-                  loadingChild: _buildHistory(data),
-                );
+                return _animeTypeSearch(text, data, autoCompleteCacheLoaded);
               }
               return _buildHistory(data);
             },
@@ -769,15 +767,15 @@ class _GeneralSearchScreenState extends State<GeneralSearchScreen>
     }
   }
 
-  Widget _animeTypeSearch(String text, SearchResult? result, HistoryData? data,
-      bool autoCompleteCacheLoaded) {
+  Widget _animeTypeSearch(
+      String text, HistoryData? data, bool autoCompleteCacheLoaded) {
     text = text.trim().toLowerCase();
     if (text.length < 3) {
       return _buildHistory(data);
     }
     return CFutureBuilder<List<AnimeAutoComplete>>(
       done: (animeLink) => _buildHistory(data, animeLink.data),
-      loadingChild: _buildHistory(data, [], autoCompleteCacheLoaded),
+      loadingChild: _buildHistory(data),
       future: DalApi.i.autoCompleteAnime(text),
     );
   }
@@ -1909,7 +1907,7 @@ class CustomFilters {
           apiFieldName: "status",
           modalField: 'status',
           desc: S.current.Filter_status_of_results,
-          values: jikanAnimeStatusMap.values.toList()),
+          values: externalAnimeStatusMap.values.toList()),
       FilterOption(
           fieldName: "Rated",
           type: FilterType.select,

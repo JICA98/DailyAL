@@ -10,6 +10,8 @@ import 'package:dailyanimelist/screens/forumtopicsscreen.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/screens/homescreen.dart';
 import 'package:dailyanimelist/screens/intro/introscreen.dart';
+import 'package:dailyanimelist/screens/openscreen.dart';
+import 'package:dailyanimelist/screens/unhandled_link_screen.dart';
 import 'package:dailyanimelist/screens/user_profile.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/widgets.dart';
@@ -133,6 +135,22 @@ class DalPathUtils {
       }
     }
     return widget;
+  }
+
+  static Future<Widget> resolveRoute(
+    String? name, {
+    required bool fromExistingScreen,
+  }) async {
+    Widget? widget;
+    try {
+      widget = await handleUri(Uri.tryParse(name ?? ''));
+    } catch (e) {
+      logDal(e);
+    }
+    if (fromExistingScreen) {
+      return widget ?? const UnhandledLinkScreen();
+    }
+    return OpenScreen(loadWidget: widget);
   }
 
   static Future<void> navigateByNode(Node node) async {

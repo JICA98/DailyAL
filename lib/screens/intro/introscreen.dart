@@ -3,6 +3,7 @@ import 'package:dailyanimelist/pages/settings/langsettings.dart';
 import 'package:dailyanimelist/pages/settings/themesettings.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/background.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/user/signinpage.dart';
@@ -125,7 +126,7 @@ class _IntroScreenState extends State<IntroScreen> {
           child: Column(
             children: [
               CircleAvatar(
-                backgroundImage: AssetImage('assets/images/dal-black-bg.png'),
+                backgroundImage: appLogoImage,
                 radius: 48.0,
               ),
               const SizedBox(

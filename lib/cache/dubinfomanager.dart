@@ -11,6 +11,7 @@ class DubInfoManager {
   static const String _baseRoot = 'https://raw.githubusercontent.com/Joelis57/MyDubList/main/dubs/confidence';
   static const String _service = 'mydublist';
   static const int _cacheDurationSeconds = 60 * 60; // 1 hour
+  static const Duration _requestTimeout = Duration(seconds: 10);
 
   String? _loadedLanguage;
   String? _loadedConfidenceSlug; // low / normal / high / very-high
@@ -57,7 +58,7 @@ class DubInfoManager {
     // Fetch network
     try {
       final url = _fileUrl(lang, slug);
-      final resp = await http.get(Uri.parse(url));
+      final resp = await http.get(Uri.parse(url)).timeout(_requestTimeout);
       if (resp.statusCode == 200) {
         final body = resp.body;
 

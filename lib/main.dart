@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dailyanimelist/api/credmal.dart';
+import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'package:dailyanimelist/cache/dubinfomanager.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
@@ -9,6 +10,8 @@ import 'package:dailyanimelist/screens/homescreen.dart';
 import 'package:dailyanimelist/screens/openscreen.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/app_scroll_behavior.dart';
+import 'package:dailyanimelist/widgets/common/desktop_shortcuts.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dailyanimelist/util/linux_desktop_helper.dart';
@@ -69,6 +72,10 @@ void main() async {
   }
 
   runApp(Phoenix(child: _buildProvider(node)));
+  Future.delayed(
+    const Duration(seconds: 20),
+    CacheManager.instance.tidyContentCache,
+  );
 }
 
 void restartApp(BuildContext context) {
@@ -166,6 +173,9 @@ class MyApp extends StatelessWidget {
                 useMaterial3: true,
                 fontFamily: user.pref.preferredFont,
               ),
+              scrollBehavior: const AppScrollBehavior(),
+              builder: (context, child) =>
+                  DesktopShortcuts(child: child ?? const SizedBox.shrink()),
               title: 'DailyAL',
               localizationsDelegates: [
                 GlobalMaterialLocalizations.delegate,
@@ -189,15 +199,12 @@ class MyApp extends StatelessWidget {
                       ((route.arguments as List?)?.firstOrNull) ?? false;
                 } catch (e) {}
                 return MaterialPageRoute(
-                  builder: (context) => CFutureBuilder(
-                    future: DalPathUtils.handleUri(
-                      Uri.tryParse(route.name ?? ''),
+                  builder: (context) => CFutureBuilder<Widget>(
+                    future: DalPathUtils.resolveRoute(
+                      route.name,
+                      fromExistingScreen: fromExistingScreen,
                     ),
-                    done: (snapshot) => fromExistingScreen
-                        ? snapshot.data
-                        : OpenScreen(
-                            loadWidget: snapshot.data,
-                          ),
+                    done: (snapshot) => snapshot.data!,
                     loadingChild: loadingStartup,
                   ),
                 );

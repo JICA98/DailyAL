@@ -130,7 +130,7 @@ List<ShareInput> buildShareInputs(
           content: contentDetailed?.synopsis,
         ),
     ]);
-  } else if (node is PeopleV4Data || node is CharacterV4Data) {
+  } else if (node is ExternalPeopleData || node is ExternalCharacterData) {
     inputs.addAll([
       if (node.name != null)
         ShareInput(

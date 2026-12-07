@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malforum.dart';
 import 'package:dailyanimelist/cache/history_data.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -85,7 +85,7 @@ class UserHeader {
   }
 
   Widget friendsWidget(String username, {ScrollController? scrollController}) {
-    return StateFullFutureWidget<FriendV4List>(
+    return StateFullFutureWidget<ExternalFriendList>(
       done: (snapshot) {
         final data = snapshot.data;
         final friends = data?.friends ?? [];
@@ -128,7 +128,7 @@ class UserHeader {
     );
   }
 
-  Widget friendTile(FriendV4 friend) {
+  Widget friendTile(ExternalFriend friend) {
     final friendUsername = friend?.user?.username;
     String? friendSince = friend.friendsSince, lastOnline = friend.lastOnline;
 
@@ -221,8 +221,8 @@ class UserHeader {
 
   Widget favoritesWidget(String username,
       {ScrollController? scrollController}) {
-    return StateFullFutureWidget<UserFavV4>(
-      future: () => JikanHelper.getUserFavorites(username),
+    return StateFullFutureWidget<ExternalUserFavorites>(
+      future: () => DalApi.i.getUserFavorites(username),
       loadingChild: _loadingBelow(S.current.Favorites),
       done: (snapshot) => Padding(
         padding: EdgeInsets.only(left: 15),
@@ -259,7 +259,7 @@ class UserHeader {
             ? Padding(
                 padding: EdgeInsets.only(bottom: 30), child: showNoContent())
             : Container(
-                height: 140,
+                height: 150,
                 child: ListView.builder(
                     itemCount: _list.length,
                     scrollDirection: Axis.horizontal,
@@ -305,10 +305,11 @@ class UserHeader {
   }
 
   Node _getNode(dynamic role) {
+    final String? picture = role.images?.jpg?.imageUrl;
     return Node(
       id: role.malId,
-      mainPicture: Picture(
-          large: role.images.jpg.imageUrl, medium: role.images.jpg.imageUrl),
+      mainPicture:
+          picture == null ? null : Picture(large: picture, medium: picture),
       title: _getNameOrTitle(role),
     );
   }

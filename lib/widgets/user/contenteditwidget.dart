@@ -9,6 +9,7 @@ import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/screens/homescreen.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/error/error_reporting.dart';
+import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/loading/expandedwidget.dart';
 import 'package:dailyanimelist/widgets/search/filtermodal.dart';
@@ -42,6 +43,7 @@ class ContentEditWidget extends StatefulWidget {
   final VoidCallback? onDelete;
   final EditMode editMode;
   final bool applyHero;
+  final bool centerWhenWide;
 
   ContentEditWidget({
     this.id,
@@ -54,6 +56,7 @@ class ContentEditWidget extends StatefulWidget {
     this.isCacheRefreshed = false,
     this.applyPopScope = false,
     this.applyHero = true,
+    this.centerWhenWide = false,
     this.onDelete,
     this.editMode = EditMode.full,
   });
@@ -63,6 +66,7 @@ class ContentEditWidget extends StatefulWidget {
 }
 
 class _ContentEditWidgetState extends State<ContentEditWidget> {
+  static const _maxPanelWidth = 760.0;
   bool showAddOptions = false;
   bool modifyStatus = false;
   bool modifyStars = false;
@@ -208,7 +212,23 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
     }
   }
 
+  bool _controllersCreated = false;
+
   reset() {
+    if (_controllersCreated) {
+      final stale = [
+        episodeController,
+        chapterController,
+        volumesController,
+        privateNoteController,
+      ];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final controller in stale) {
+          controller.dispose();
+        }
+      });
+    }
+    _controllersCreated = true;
     episodeController = new TextEditingController(text: "0");
     chapterController = new TextEditingController(text: "0");
     volumesController = new TextEditingController(text: "0");
@@ -636,8 +656,10 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
       contentDetailed = widget.contentDetailed;
       checkForUpdatesDuringBuild();
     }
+    final centered =
+        widget.centerWhenWide && ResponsiveHelper.isExpandedOrLarger(context);
     var _build = Container(
-      alignment: Alignment.bottomCenter,
+      alignment: centered ? Alignment.center : Alignment.bottomCenter,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -645,7 +667,11 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // additionalWidget,
-            _heroWithTag("bottomnavbar")
+            ConstrainedBox(
+              key: const Key('content_edit_panel'),
+              constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
+              child: _heroWithTag("bottomnavbar"),
+            ),
           ],
         ),
       ),
@@ -676,22 +702,40 @@ class _ContentEditWidgetState extends State<ContentEditWidget> {
     }
   }
 
-  Widget get animatedContainer => AnimatedContainer(
-        duration: Duration(milliseconds: 400),
-        curve: Curves.easeIn,
-        padding: EdgeInsets.symmetric(
-            horizontal: isFloating && widget.category.equals("anime") ? 7 : 2,
-            vertical: 0),
-        constraints: BoxConstraints(minHeight: isFloating ? 120 : 100),
-        child: Card(
-          elevation: 4,
-          margin: EdgeInsets.zero,
-          child: Material(
-            child: editChild,
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+  Widget get animatedContainer {
+    final scheme = Theme.of(context).colorScheme;
+    final isLight = scheme.brightness == Brightness.light;
+    final floating = ResponsiveHelper.isExpandedOrLarger(context);
+    return AnimatedContainer(
+      duration: Duration(milliseconds: 400),
+      curve: Curves.easeIn,
+      padding: EdgeInsets.symmetric(
+          horizontal: isFloating && widget.category.equals("anime") ? 7 : 2,
+          vertical: 0),
+      constraints: BoxConstraints(minHeight: isFloating ? 120 : 100),
+      child: floating
+          ? Card(
+              elevation: 20,
+              shadowColor: Colors.black.withValues(alpha: isLight ? 0.45 : 1),
+              color: scheme.surfaceContainerHigh,
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: scheme.primary, width: 2),
+              ),
+              child: Material(color: Colors.transparent, child: editChild),
+            )
+          : Card(
+              elevation: 4,
+              margin: EdgeInsets.zero,
+              child: Material(
+                child: editChild,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+    );
+  }
 
   Widget get editChild =>
       ((contentDetailed == null || !widget.isCacheRefreshed) ||

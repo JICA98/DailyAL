@@ -21,7 +21,7 @@ class ExpandedSection extends StatefulWidget {
 class _ExpandedSectionState extends State<ExpandedSection>
     with SingleTickerProviderStateMixin {
   late AnimationController expandController;
-  late Animation<double> animation;
+  late CurvedAnimation animation;
 
   @override
   void initState() {
@@ -59,6 +59,7 @@ class _ExpandedSectionState extends State<ExpandedSection>
 
   @override
   void dispose() {
+    animation.dispose();
     expandController.dispose();
     super.dispose();
   }

@@ -17,14 +17,14 @@ import 'package:intl/intl.dart';
 class AnimeMangaPlayingChart extends StatefulWidget {
   final UserProf userProf;
   final String category;
-  final UserProfileV4? jikanUser;
+  final ExternalUserProfile? externalUser;
   final bool isSelf;
 
   const AnimeMangaPlayingChart({
     super.key,
     required this.userProf,
     required this.category,
-    this.jikanUser,
+    this.externalUser,
     required this.isSelf,
   });
 
@@ -70,7 +70,7 @@ class _AnimeMangaPlayingChartState extends State<AnimeMangaPlayingChart> {
 
   UserProf get userProf => widget.userProf;
   String get category => widget.category;
-  UserProfileV4? get jikanUser => widget.jikanUser;
+  ExternalUserProfile? get externalUser => widget.externalUser;
 
   Future<dynamic> _refreshState() async {
     setState(() {});
@@ -89,7 +89,7 @@ class _AnimeMangaPlayingChartState extends State<AnimeMangaPlayingChart> {
 
   Widget _statusDayChart() {
     final entryData =
-        userStatusData(category, jikanUser, userProf, widget.isSelf);
+        userStatusData(category, externalUser, userProf, widget.isSelf);
     final dayData = _daysData(userProf);
     final mangaSelected = category.notEquals('anime');
     final List<num> statusData =

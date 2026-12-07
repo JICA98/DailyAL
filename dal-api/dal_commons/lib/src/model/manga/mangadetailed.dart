@@ -170,7 +170,7 @@ class MangaDetailed extends Node {
     };
   }
 
-  static Node fromJikanJson(Map<String, dynamic> e) {
+  static Node fromExternalJson(Map<String, dynamic> e) {
     return Node();
   }
 }

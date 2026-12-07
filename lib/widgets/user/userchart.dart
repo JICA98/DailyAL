@@ -55,6 +55,7 @@ class _UserChartState extends State<UserChart> {
   late int index;
   late double radius;
   bool stopTimer = false;
+  Timer? _timer;
   List<int> colorData = [];
   List<String> titleList = [];
 
@@ -83,15 +84,23 @@ class _UserChartState extends State<UserChart> {
     index = widget.index ?? -1;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       initColorData();
-      Timer.periodic(Duration(seconds: 2), (timer) {
-        if (mounted && !stopTimer) {
+      _timer = Timer.periodic(Duration(seconds: 2), (timer) {
+        final length = widget.data?.length ?? 0;
+        if (mounted && !stopTimer && length > 0) {
           setState(() {
-            index = (index + 1) % widget.data!.length;
+            index = (index + 1) % length;
           });
         }
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   initColorData() {
@@ -129,6 +138,7 @@ class _UserChartState extends State<UserChart> {
     bool isNull = widget.data == null ||
         widget.data!.isEmpty ||
         widget.data?.first == null;
+    if (colorData.isEmpty) initColorData();
     titleList = widget.category.equals("anime") ? animeList : mangaList;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,

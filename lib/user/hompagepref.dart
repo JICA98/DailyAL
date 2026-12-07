@@ -18,7 +18,7 @@ enum HomePageType {
   news
 }
 
-enum EndPointType { mal, jikan, html, dal }
+enum EndPointType { mal, external, html, dal }
 
 @JsonSerializable()
 class HomePageApiPref {

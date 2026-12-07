@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/cache/cachemanager.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/common/image_preview.dart';
 import 'package:flutter/material.dart';
 import '../constant.dart';
@@ -38,6 +39,7 @@ class AvatarWidget extends StatelessWidget {
     if (username != null && url != null) {
       CacheManager.instance.setUserImage(username, url);
     }
+    final decodeWidth = decodeWidthFor(context, width: width, height: height);
     return Container(
         height: height,
         width: width,
@@ -59,11 +61,13 @@ class AvatarWidget extends StatelessWidget {
                   future: CacheManager.instance.getUserImage(username),
                   builder: (_, snapshot) {
                     if (snapshot.hasData) {
-                      return cachedImage(radius, snapshot.data);
+                      return cachedImage(radius, snapshot.data,
+                          decodeWidth: decodeWidth);
                     } else {
                       return url == null || !isNetworkImage
-                          ? userImage(radius, url, username: username)
-                          : cachedImage(radius, url);
+                          ? userImage(radius, url,
+                              username: username, decodeWidth: decodeWidth)
+                          : cachedImage(radius, url, decodeWidth: decodeWidth);
                     }
                   })
               : url == null || !isNetworkImage
@@ -71,6 +75,7 @@ class AvatarWidget extends StatelessWidget {
                       radius,
                       url,
                       useUserImageOnError: useUserImageOnError,
+                      decodeWidth: decodeWidth,
                     )
                   : cachedImage(
                       radius,
@@ -78,6 +83,7 @@ class AvatarWidget extends StatelessWidget {
                       fit: fit,
                       useUserImageOnError: useUserImageOnError,
                       userRoundBorderforLoading: userRoundBorderforLoading,
+                      decodeWidth: decodeWidth,
                     ),
         ));
   }
@@ -131,30 +137,43 @@ class AvatarAspect extends StatelessWidget {
                   File(url!),
                   fit: BoxFit.cover,
                 )
-              : (username != null && url == null)
-                  ? FutureBuilder<String?>(
-                      future: CacheManager.instance.getUserImage(username),
-                      builder: (_, snapshot) {
-                        if (snapshot.hasData) {
-                          return cachedImage(radius, snapshot.data);
-                        } else {
-                          return url == null || !isNetworkImage
-                              ? userImage(radius, url,
-                                  useUserImageOnError: useUserImageOnError)
-                              : cachedImage(radius, url,
-                                  useUserImageOnError: useUserImageOnError);
-                        }
-                      })
-                  : url == null || !isNetworkImage
-                      ? userImage(radius, url,
-                          useUserImageOnError: useUserImageOnError,
-                          username: username)
-                      : cachedImage(
-                          radius,
-                          url,
-                          useUserImageOnError: useUserImageOnError,
-                          userRoundBorderforLoading: userRoundBorderforLoading,
-                        ),
+              : LayoutBuilder(builder: (context, constraints) {
+                  final decodeWidth = decodeWidthFor(
+                    context,
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                  );
+                  return (username != null && url == null)
+                      ? FutureBuilder<String?>(
+                          future: CacheManager.instance.getUserImage(username),
+                          builder: (_, snapshot) {
+                            if (snapshot.hasData) {
+                              return cachedImage(radius, snapshot.data,
+                                  decodeWidth: decodeWidth);
+                            } else {
+                              return url == null || !isNetworkImage
+                                  ? userImage(radius, url,
+                                      useUserImageOnError: useUserImageOnError,
+                                      decodeWidth: decodeWidth)
+                                  : cachedImage(radius, url,
+                                      useUserImageOnError: useUserImageOnError,
+                                      decodeWidth: decodeWidth);
+                            }
+                          })
+                      : url == null || !isNetworkImage
+                          ? userImage(radius, url,
+                              useUserImageOnError: useUserImageOnError,
+                              username: username,
+                              decodeWidth: decodeWidth)
+                          : cachedImage(
+                              radius,
+                              url,
+                              useUserImageOnError: useUserImageOnError,
+                              userRoundBorderforLoading:
+                                  userRoundBorderforLoading,
+                              decodeWidth: decodeWidth,
+                            );
+                }),
         ),
       ),
     );
@@ -167,7 +186,7 @@ Color randomColor(String username) {
 }
 
 Widget userImage(BorderRadius? radius, String? url,
-    {useUserImageOnError = true, String? username}) {
+    {useUserImageOnError = true, String? username, int? decodeWidth}) {
   if (useUserImageOnError && username != null) {
     username = username.toLowerCase();
     username = username.substring(0, username.length > 2 ? 2 : 1);
@@ -195,11 +214,15 @@ Widget userImage(BorderRadius? radius, String? url,
         borderRadius: radius ?? BorderRadius.circular(28),
         image: DecorationImage(
           fit: BoxFit.cover,
-          image: AssetImage(
-            url ??
-                (useUserImageOnError
-                    ? "assets/images/user-unknown.jpg"
-                    : "assets/images/error_image.png"),
+          image: ResizeImage.resizeIfNeeded(
+            decodeWidth ?? fallbackDecodeWidth,
+            null,
+            AssetImage(
+              url ??
+                  (useUserImageOnError
+                      ? "assets/images/user-unknown.jpg"
+                      : "assets/images/error_image.png"),
+            ),
           ),
         ),
       ),
@@ -213,6 +236,7 @@ Widget cachedImage(
   useUserImageOnError = true,
   BoxFit? fit = BoxFit.cover,
   userRoundBorderforLoading = true,
+  int? decodeWidth,
 }) {
   return CachedNetworkImage(
     imageUrl: url ?? '',
@@ -227,20 +251,28 @@ Widget cachedImage(
             borderRadius: radius ?? BorderRadius.circular(28),
             image: DecorationImage(
               fit: fit,
-              image: AssetImage(
-                (useUserImageOnError
-                    ? "assets/images/user_dal.png"
-                    : "assets/images/anime-collage.jpg"),
+              image: ResizeImage.resizeIfNeeded(
+                decodeWidth ?? fallbackDecodeWidth,
+                null,
+                AssetImage(
+                  (useUserImageOnError
+                      ? "assets/images/user_dal.png"
+                      : "assets/images/anime-collage.jpg"),
+                ),
               ),
             ),
           ),
         ),
       );
     },
+    // A custom imageBuilder gets the unresized provider, so resize it here.
     imageBuilder: (context, imageProvider) => Ink(
       decoration: BoxDecoration(
           borderRadius: radius ?? BorderRadius.circular(28),
-          image: DecorationImage(fit: fit, image: imageProvider)),
+          image: DecorationImage(
+            fit: fit,
+            image: ResizeImage.resizeIfNeeded(decodeWidth, null, imageProvider),
+          )),
     ),
   );
 }

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/api/maluser.dart';
@@ -10,6 +9,7 @@ import 'package:dailyanimelist/enums.dart';
 import 'package:dailyanimelist/extensions.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/icons/dub_icons.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/pages/animedetailed/intereststackwidget.dart';
 import 'package:dailyanimelist/pages/animedetailed/synopsiswidget.dart';
 import 'package:dailyanimelist/screens/characterscreen.dart';
@@ -157,7 +157,7 @@ class ContentListWidget extends StatelessWidget {
       dynamic _myListStatus = listStatus(dynContent, category);
 
       return ContentAllWidget(
-        key: Key(MalAuth.codeChallenge(10)),
+        key: _rowKey(category, dynContent, entry.key),
         dynContent: dynContent,
         myListStatus: _myListStatus,
         index: entry.key,
@@ -222,6 +222,13 @@ listStatus(
   return _myListStatus;
 }
 
+/// Stable across rebuilds, so a row keeps its state. The index keeps two rows
+/// for the same title from clashing.
+Key _rowKey(String category, dynamic node, int index) {
+  final id = node?.content?.id ?? node?.id;
+  return ValueKey('$category-$id-$index');
+}
+
 final _axisTileSizeMap = {
   2: HomePageTileSize.xl,
   3: HomePageTileSize.m,
@@ -245,7 +252,7 @@ Widget _baseBaseNode(
   VoidCallback? onClose,
 }) {
   return ContentAllWidget(
-    key: Key(MalAuth.codeChallenge(10)),
+    key: _rowKey(category, node, index),
     dynContent: node,
     myListStatus: listStatus(node, category),
     category: category,
@@ -625,6 +632,14 @@ class _ContentAllWidgetState extends State<ContentAllWidget>
     myListStatus = widget.myListStatus;
   }
 
+  @override
+  void didUpdateWidget(covariant ContentAllWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.myListStatus, widget.myListStatus)) {
+      myListStatus = widget.myListStatus;
+    }
+  }
+
   get id => widget.dynContent?.content?.id;
 
   @override
@@ -888,7 +903,11 @@ class _ContentAllWidgetState extends State<ContentAllWidget>
       width: double.infinity,
       child: Opacity(
         opacity: .1,
-        child: CachedNetworkImage(fit: BoxFit.cover, imageUrl: _imageUrl),
+        child: CachedNetworkImage(
+          fit: BoxFit.cover,
+          imageUrl: _imageUrl,
+          memCacheWidth: decorativeDecodeWidth,
+        ),
       ),
     );
   }

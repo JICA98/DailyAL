@@ -40,8 +40,8 @@ class CharacterScreen extends StatefulWidget {
 
 class _CharacterScreenState extends State<CharacterScreen> {
   late int id;
-  CharacterV4Data? characterInfo;
-  PeopleV4Data? personInfo;
+  ExternalCharacterData? characterInfo;
+  ExternalPeopleData? personInfo;
   int pageIndex = 0;
   String chara = "character";
   List<String> characterPics = [];
@@ -77,7 +77,7 @@ class _CharacterScreenState extends State<CharacterScreen> {
     var _personInfo =
         await DalApi.i.getCharaPeopleInfo(id, DataUnionType.people);
     if (_personInfo != null) {
-      personInfo = _personInfo as PeopleV4Data;
+      personInfo = _personInfo as ExternalPeopleData;
 
       // add voiced characters excluding duplicates
       final seen = <int>{};
@@ -110,7 +110,7 @@ class _CharacterScreenState extends State<CharacterScreen> {
     var _characterInfo =
         await DalApi.i.getCharaPeopleInfo(id, DataUnionType.character);
     if (_characterInfo != null) {
-      characterInfo = _characterInfo as CharacterV4Data;
+      characterInfo = _characterInfo as ExternalCharacterData;
       characterPics.insert(0, characterInfo!.images?.jpg?.imageUrl ?? '');
       applyChanges();
     } else {
@@ -593,7 +593,7 @@ class _CharacterScreenState extends State<CharacterScreen> {
         try {
           final data =
               await DalApi.i.getCharaPeopleInfo(id, DataUnionType.character);
-          if (data is CharacterV4Data) {
+          if (data is ExternalCharacterData) {
             _favoritesCache[id] = data.favorites ?? 0;
           } else {
             showToast(S.current.Rate_limit_reached);
@@ -720,7 +720,7 @@ class _CharacterCardLoaderState extends State<CharacterCardLoader> {
     try {
       final data =
           await DalApi.i.getCharaPeopleInfo(_node.id!, DataUnionType.character);
-      if (data is CharacterV4Data && mounted) {
+      if (data is ExternalCharacterData && mounted) {
         final imageUrl =
             data.images?.webp?.imageUrl ?? data.images?.jpg?.imageUrl;
         _favoritesCache[_node.id!] = data.favorites ?? 0;

@@ -1,7 +1,10 @@
+import 'package:dailyanimelist/api/config_parser.dart';
+import 'package:dailyanimelist/api/server_selection.dart';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dailyanimelist/api/autocomplete_loader.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/api/malconnect.dart';
 import 'package:dailyanimelist/api/maluser.dart';
@@ -64,9 +67,7 @@ class DalApi {
   Future<Servers> _getDalConfigFuture() async {
     final refUrl =
         '${CredMal.appConfigUrl}/${CredMal.buildVariant.name}/serverConfigV3${_debugMode ? 'Dev' : ''}.json';
-    return Servers.fromJson(
-      jsonDecode(await _getConfig(refUrl)),
-    );
+    return parseServersConfig(await _getConfig(refUrl));
   }
 
   Future<String> _getConfig(String url) async {
@@ -80,25 +81,11 @@ class DalApi {
 
   Future<String> _getPreferredServer() async {
     final config = (await _dalConfigFuture);
-    final pfServers = config?.preferredServers;
-    final strategy = config?.strategy ?? 'random';
-    String? preferredServer;
-    if (!nullOrEmpty(pfServers)) {
-      if (strategy.equals('random')) {
-        preferredServer =
-            pfServers?.elementAt(Random().nextInt(pfServers.length)).url;
-      } else if (strategy.equals('load')) {
-        pfServers?.sort((a, b) => (a.load ?? 0) - (b.load ?? 0));
-        preferredServer = pfServers?.first.url;
-      } else if (strategy.equals('max_load_random')) {
-        final availablePfServers = pfServers
-            ?.where((e) => (config?.maxLoad ?? 0) < (e.load ?? 0))
-            .toList();
-        preferredServer = availablePfServers
-            ?.elementAt(Random().nextInt(availablePfServers.length))
-            .url;
-      }
-    }
+    final preferredServer = pickPreferredServer(
+      servers: config?.preferredServers,
+      strategy: config?.strategy,
+      maxLoad: config?.maxLoad,
+    );
     return preferredServer ?? 'http://0.0.0.0:8080/';
   }
 
@@ -153,7 +140,7 @@ class DalApi {
   }
 
   Future<DataUnion?> getCharaPeopleInfo(int id, DataUnionType type) async {
-    return JikanV4Result.fromJson(type, await httpGet('${type.name}/$id')).data;
+    return ExternalResult.fromJson(type, await httpGet('${type.name}/$id')).data;
   }
 
   Future<dynamic> getRecomData({
@@ -161,7 +148,7 @@ class DalApi {
     String category = 'anime',
     int page = 1,
   }) async {
-    return JikanV4Result.fromJson(
+    return ExternalResult.fromJson(
       DataUnionType.recomm_base,
       await httpGet('recommendations?id=$id&category=$category&page=$page'),
     )?.data;
@@ -169,7 +156,7 @@ class DalApi {
 
   Future<int?> getRandom(String category) async {
     final result = await MalConnect.getContent(
-      '${CredMal.jikanV4}random/$category?sfw=false',
+      '${CredMal.externalApiUrl}random/$category?sfw=false',
       withNoHeaders: true,
       fromCache: false,
       retryOnFail: false,
@@ -362,14 +349,23 @@ class DalApi {
     return null;
   }
 
-  Future<FriendV4List> getUserFriends(String username) async {
-    return JikanV4Result.fromJson(
+  Future<ExternalUserFavorites> getUserFavorites(String username) async {
+    final result = await httpGet(
+      'users/favorites?${buildQueryParams({'username': username})}',
+      false,
+    );
+    final data = result is Map ? result['data'] : null;
+    return ExternalUserFavorites.fromJson(data is Map<String, dynamic> ? data : null);
+  }
+
+  Future<ExternalFriendList> getUserFriends(String username) async {
+    return ExternalResult.fromJson(
       DataUnionType.friend,
       await httpGet(
         'users/friends?${buildQueryParams({'username': username})}',
         false,
       ),
-    ).data as FriendV4List;
+    ).data as ExternalFriendList;
   }
 
   Future<ContentAllCharData> getAllCharsAndStaff(
@@ -541,28 +537,11 @@ class DalApi {
         .toList();
   }
 
-  Future<List<AnimeAutoComplete>?> _getAutoCompleteFuture() async {
-    try {
-      final cachedData = await CacheManager.instance
-          .getValueForServiceAutoExpire(
-              'autocomplete', 'anime', 60 * 60 * 24 * 7);
-      if (cachedData != null) {
-        logDal('Using cached data for autocomplete');
-        return AnimeAutoComplete.fromList(jsonDecode(cachedData));
-      }
-      final apiURL = await _getAPIBaseUrl();
-      logDal('Sending request to $apiURL for autocomplete');
-      final response = await http.get(Uri.parse('${apiURL}/anime'), headers: {
-        ..._headers(),
-      });
-      final decodedBody = utf8.decode(response.bodyBytes);
-      CacheManager.instance
-          .setValueForServiceAutoExpireIn('autocomplete', 'anime', decodedBody);
-      return AnimeAutoComplete.fromList(jsonDecode(decodedBody));
-    } catch (e) {
-      logDal(e);
-      return null;
-    }
+  Future<List<AnimeAutoComplete>?> _getAutoCompleteFuture() {
+    return AutoCompleteLoader.load(
+      baseUrl: _getAPIBaseUrl,
+      headers: _headers,
+    );
   }
 }
 
