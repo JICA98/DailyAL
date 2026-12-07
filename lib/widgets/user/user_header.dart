@@ -259,7 +259,7 @@ class UserHeader {
             ? Padding(
                 padding: EdgeInsets.only(bottom: 30), child: showNoContent())
             : Container(
-                height: 140,
+                height: 150,
                 child: ListView.builder(
                     itemCount: _list.length,
                     scrollDirection: Axis.horizontal,

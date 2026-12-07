@@ -50,7 +50,6 @@ void main() {
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
       if (details.exception is NetworkImageLoadException) return;
-      if (details.exception.toString().contains('overflowed')) return;
       previous?.call(details);
     };
     final requested = <String>[];
