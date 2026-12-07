@@ -3,6 +3,7 @@ import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:dailyanimelist/widgets/user/contentbuilder.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -77,16 +78,21 @@ class CacheManager {
   Future<Directory> _contentDirectory() async =>
       Directory('${(await cacheDirectoryProvider()).path}/$_contentFolder');
 
-  static String _fileNameFor(String key) {
-    var hash = 0xcbf29ce484222325;
+  static final _fnvOffset = BigInt.parse('cbf29ce484222325', radix: 16);
+  static final _fnvPrime = BigInt.parse('100000001b3', radix: 16);
+  static final _fnvMask = BigInt.parse('ffffffffffffffff', radix: 16);
+
+  @visibleForTesting
+  static String contentFileNameFor(String key) {
+    var hash = _fnvOffset;
     for (final unit in key.codeUnits) {
-      hash = ((hash ^ unit) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+      hash = ((hash ^ BigInt.from(unit)) * _fnvPrime) & _fnvMask;
     }
-    return '${hash.toUnsigned(64).toRadixString(16).padLeft(16, '0')}.json';
+    return '${hash.toRadixString(16).padLeft(16, '0')}.json';
   }
 
   Future<File> _contentFile(String key) async =>
-      File('${(await _contentDirectory()).path}/${_fileNameFor(key)}');
+      File('${(await _contentDirectory()).path}/${contentFileNameFor(key)}');
 
   Future<bool> _writeContentFile(String key, String encoded) async {
     try {
