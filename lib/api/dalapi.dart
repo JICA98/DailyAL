@@ -349,6 +349,15 @@ class DalApi {
     return null;
   }
 
+  Future<UserFavV4> getUserFavorites(String username) async {
+    final result = await httpGet(
+      'users/favorites?${buildQueryParams({'username': username})}',
+      false,
+    );
+    final data = result is Map ? result['data'] : null;
+    return UserFavV4.fromJson(data is Map<String, dynamic> ? data : null);
+  }
+
   Future<FriendV4List> getUserFriends(String username) async {
     return JikanV4Result.fromJson(
       DataUnionType.friend,

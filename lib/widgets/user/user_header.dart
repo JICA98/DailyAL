@@ -222,7 +222,7 @@ class UserHeader {
   Widget favoritesWidget(String username,
       {ScrollController? scrollController}) {
     return StateFullFutureWidget<UserFavV4>(
-      future: () => JikanHelper.getUserFavorites(username),
+      future: () => DalApi.i.getUserFavorites(username),
       loadingChild: _loadingBelow(S.current.Favorites),
       done: (snapshot) => Padding(
         padding: EdgeInsets.only(left: 15),
@@ -305,10 +305,11 @@ class UserHeader {
   }
 
   Node _getNode(dynamic role) {
+    final String? picture = role.images?.jpg?.imageUrl;
     return Node(
       id: role.malId,
-      mainPicture: Picture(
-          large: role.images.jpg.imageUrl, medium: role.images.jpg.imageUrl),
+      mainPicture:
+          picture == null ? null : Picture(large: picture, medium: picture),
       title: _getNameOrTitle(role),
     );
   }

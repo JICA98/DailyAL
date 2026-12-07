@@ -1319,6 +1319,55 @@ class HtmlParsers {
     }
   }
 
+  static Map<String, dynamic> parseUserFavorites(Document? doc) {
+    List<Map<String, dynamic>> section(String id, String kind) {
+      final items = doc?.querySelectorAll('#$id li.btn-fav') ?? [];
+      final result = <Map<String, dynamic>>[];
+      for (final item in items) {
+        final href = item.querySelector('a')?.attributes['href'] ?? '';
+        final malId = int.tryParse(
+            RegExp(r'/(?:anime|manga|character|people)/(\d+)')
+                    .firstMatch(href)
+                    ?.group(1) ??
+                '');
+        if (malId == null) continue;
+        final name = (item.querySelector('.title')?.text ??
+                item.attributes['title'] ??
+                '')
+            .trim();
+        final meta = item.querySelector('.users')?.text.trim();
+        final img = item.querySelector('img');
+        final picture = img?.attributes['data-src'] ?? img?.attributes['src'];
+        final entry = <String, dynamic>{
+          'mal_id': malId,
+          'url': href.startsWith('/') ? 'https://myanimelist.net$href' : href,
+          'images': picture == null || picture.contains('spacer.gif')
+              ? null
+              : {
+                  'jpg': {'image_url': picture}
+                },
+        };
+        if (kind == 'anime' || kind == 'manga') {
+          final parts = (meta ?? '').split('·').map((e) => e.trim()).toList();
+          entry['title'] = name;
+          entry['type'] = parts.first.isEmpty ? null : parts.first;
+          entry['start_year'] = parts.length > 1 ? int.tryParse(parts[1]) : null;
+        } else {
+          entry['name'] = name;
+        }
+        result.add(entry);
+      }
+      return result;
+    }
+
+    return {
+      'anime': section('anime_favorites', 'anime'),
+      'manga': section('manga_favorites', 'manga'),
+      'characters': section('character_favorites', 'character'),
+      'people': section('person_favorites', 'people'),
+    };
+  }
+
   static Map<String, dynamic> parseUserFriends(Document? p0) {
     final body = p0?.body;
     if (body != null) {
