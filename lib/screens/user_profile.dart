@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
@@ -146,9 +146,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
     _pageListner.dispose();
     _pageController.dispose();
     _controller.dispose();
-    user.addListener(() {
-      if (mounted) setState(() {});
-    });
   }
 
   @override

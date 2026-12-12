@@ -47,9 +47,17 @@ class _ExplorePageState extends State<ExplorePage> {
   void initState() {
     super.initState();
     if (user.status == AuthStatus.AUTHENTICATED) getUserProfile();
-    user.addListener(() {
-      if (user.status == AuthStatus.AUTHENTICATED) getUserProfile();
-    });
+    user.addListener(_userListener);
+  }
+
+  void _userListener() {
+    if (user.status == AuthStatus.AUTHENTICATED) getUserProfile();
+  }
+
+  @override
+  void dispose() {
+    user.removeListener(_userListener);
+    super.dispose();
   }
 
   bool get isAnime => category.equals('anime');
@@ -387,7 +395,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 SB.w20,
                 if (!isAnime)
                   ShadowButton(
-                    onPressed: onAnimePressed,
+                    onPressed: onMangaPressed,
                     child: Text('Manga'),
                     padding: EdgeInsets.symmetric(horizontal: 30, vertical: 4),
                   )

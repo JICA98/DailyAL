@@ -1,5 +1,6 @@
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/pages/settings/optiontile.dart';
+import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/headerwidget.dart';
 import 'package:dailyanimelist/widgets/selecttopper.dart';
@@ -184,9 +185,59 @@ class _SelectButtonState extends State<SelectButton> {
     );
   }
 
+  Future<void> _showAnchoredMenu() async {
+    final button = context.findRenderObject() as RenderBox;
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(Offset(0, button.size.height), ancestor: overlay),
+        button.localToGlobal(button.size.bottomRight(Offset.zero),
+            ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final value = await showMenu<String>(
+      context: context,
+      position: position,
+      constraints: BoxConstraints(minWidth: button.size.width),
+      items: [
+        if (widget.popupText != null)
+          PopupMenuItem<String>(
+            enabled: false,
+            child: Text(
+              widget.popupText!,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        for (final value in widget.options)
+          PopupMenuItem<String>(
+            value: value,
+            child: Row(
+              children: [
+                Icon(
+                  value == option
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Flexible(child: Text(getDisplayText(value))),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (value != null) _onValueSelect(value);
+  }
+
   void _onTap() {
     switch (widget.selectType) {
       case SelectType.select_sheet:
+        if (ResponsiveHelper.isExpandedOrLarger(context)) {
+          _showAnchoredMenu();
+          break;
+        }
         showCustomSheet(
             context: context,
             child: SelectSheet(

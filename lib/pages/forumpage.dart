@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
 import 'package:dailyanimelist/api/malforum.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
@@ -180,7 +181,7 @@ class _ForumPageState extends State<ForumPage> with TickerProviderStateMixin {
             Expanded(
               child: TabBarView(
                 children: [
-                  RefreshIndicator(
+                  AppRefreshIndicator(
                     onRefresh: () async {
                       _getStuff();
                     },
@@ -230,7 +231,7 @@ class _ForumPageState extends State<ForumPage> with TickerProviderStateMixin {
         ],
         body: TabBarView(
           children: [
-            RefreshIndicator(
+            AppRefreshIndicator(
               onRefresh: () async {
                 _getStuff();
               },

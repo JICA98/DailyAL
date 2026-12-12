@@ -65,6 +65,12 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage>
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_initialized) {

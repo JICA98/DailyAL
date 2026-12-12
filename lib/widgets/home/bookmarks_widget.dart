@@ -341,7 +341,7 @@ class _BookMarksWidgetState extends State<BookMarksWidget> {
                   mainPicture: Picture(large: e.imgUrl)));
         }
         return BaseNode(content: e);
-      } else if (e is CharacterV4Data) {
+      } else if (e is ExternalCharacterData) {
         final url = e.images?.jpg?.imageUrl ?? e.images?.webp?.imageUrl;
         return BaseNode(
             content: Node(
@@ -351,7 +351,7 @@ class _BookMarksWidgetState extends State<BookMarksWidget> {
                   large: url,
                   medium: url,
                 )));
-      } else if (e is PeopleV4Data) {
+      } else if (e is ExternalPeopleData) {
         final url = e.images?.jpg?.imageUrl ?? e.images?.webp?.imageUrl;
         return BaseNode(
             content: Node(

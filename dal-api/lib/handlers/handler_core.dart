@@ -36,6 +36,7 @@ class HandlerCore {
       PathMatcher('studios', _handleStudios, ['data']),
       PathMatcher('schedules', _handleSchedules, ['data']),
       PathMatcher('users/about', _handleUserAbout, ['data']),
+      PathMatcher('users/favorites', _handleUserFavorites, ['data']),
       PathMatcher('users/friends', _handleUserFriends, ['data']),
       PathMatcher('users/history', _handleUserHistory, ['data']),
       PathMatcher('clubs', _handleClubs, ['data']),
@@ -293,7 +294,7 @@ class HandlerCore {
   ) async {
     final id = path.pathParam<int>(request.url.path);
     return await HttpConnect.retryGetChecked(
-            '${Constants.jikanV4}${type.name}/$id/full', {})
+            '${Constants.externalApiUrl}${type.name}/$id/full', {})
         as Map<String, dynamic>;
   }
 
@@ -403,6 +404,17 @@ class HandlerCore {
       'data': await HttpConnect.htmlPage(
         '${Constants.htmlEnd}profile/$username',
         (p0) => HtmlParsers.parseUserAboutPage(p0),
+      )
+    };
+  }
+
+  Future<Map<String, dynamic>> _handleUserFavorites(
+      PathMatcher path, Request request) async {
+    var username = queryParams(request, 'username', '');
+    return {
+      'data': await HttpConnect.htmlPage(
+        '${Constants.htmlEnd}profile/$username',
+        (p0) => HtmlParsers.parseUserFavorites(p0),
       )
     };
   }

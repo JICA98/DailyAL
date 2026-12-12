@@ -1,3 +1,5 @@
+import 'package:dailyanimelist/util/episode_alert_planner.dart';
+import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
@@ -50,8 +52,10 @@ class NotificationChannel {
 }
 
 class NotificationService {
-  static final NotificationService _notificationService = NotificationService._internal();
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  static final NotificationService _notificationService =
+      NotificationService._internal();
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   factory NotificationService() {
     return _notificationService;
@@ -70,29 +74,35 @@ class NotificationService {
   };
 
   Future<void> init() async {
-    final AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('ic_stat_name');
+    final AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('ic_stat_name');
 
     tz.initializeTimeZones();
 
-    final InitializationSettings initializationSettings = InitializationSettings(
-        android: initializationSettingsAndroid,
-        iOS: null,
-        macOS: null,
-        linux: LinuxInitializationSettings(defaultActionName: 'Open'));
+    final InitializationSettings initializationSettings =
+        InitializationSettings(
+            android: initializationSettingsAndroid,
+            iOS: null,
+            macOS: null,
+            linux: LinuxInitializationSettings(defaultActionName: 'Open'));
 
     await flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
-      onDidReceiveBackgroundNotificationResponse: onDidReceiveBackgroundNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          onDidReceiveBackgroundNotificationResponse,
       onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
     );
   }
 
   Future<Node?> onSelectWhileAsleep() async {
     try {
-      var details = await NotificationService().flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+      var details = await NotificationService()
+          .flutterLocalNotificationsPlugin
+          .getNotificationAppLaunchDetails();
       if (details?.didNotificationLaunchApp ?? false) {
         logDal('Notif launched dal');
-        Node _node = Node.fromJson(jsonDecode(details?.notificationResponse?.payload ?? '{}'));
+        Node _node = Node.fromJson(
+            jsonDecode(details?.notificationResponse?.payload ?? '{}'));
         logDal(_node.toJson());
         if (_node.id != null) {
           return _node;
@@ -111,12 +121,18 @@ class NotificationService {
     try {
       Node _node = Node.fromJson(jsonDecode(payload ?? '{}'));
 
-      logDal("--> payload works");
-      if (Platform.isLinux) {
-        await windowManager.show();
-        await windowManager.focus();
+      if (_node != null) {
+        logDal("--> payload works");
+        if (Platform.isLinux) {
+          await windowManager.show();
+          await windowManager.focus();
+        }
+        gotoPage(
+            context: MyApp.navigatorKey.currentContext!,
+            newPage: OpenScreen(notifNode: _node));
+      } else {
+        logDal("--> null payload $_node");
       }
-      gotoPage(context: MyApp.navigatorKey.currentContext!, newPage: OpenScreen(notifNode: _node));
     } catch (e) {
       logDal("--> payload error $e");
     }
@@ -125,6 +141,7 @@ class NotificationService {
   void scheduledNotifcation({bool force = false}) async {
     var validMyListStatus = ["watching", "plan_to_watch"];
     var nowDate = DateTime.now();
+    await _clearLegacyRepeatingAlerts();
     if (!force && user.pref.notifPref.daySubscribed != null) {
       if (nowDate.difference(user.pref.notifPref.daySubscribed!).inDays < 1) {
         return;
@@ -135,7 +152,13 @@ class NotificationService {
     try {
       final results = await Future.wait([
         MalApi.getCurrentSeason(
-          fields: ["my_list_status", "broadcast", "status", 'alternative_titles'],
+          fields: [
+            "my_list_status",
+            "broadcast",
+            "status",
+            'alternative_titles',
+            'num_episodes'
+          ],
           sortType: SortType.AnimeScore,
           fromCache: true,
           limit: 500,
@@ -154,46 +177,52 @@ class NotificationService {
     for (var baseNode in seasonResult!.data!) {
       var node = baseNode.content;
       node!.title = getNodeTitle(node);
-      // Only send notifications for anime that are on the user's watchlist
-      if (node.myListStatus == null || node.myListStatus is! MyAnimeListStatus) {
-        continue;
-      }
-      var myListStatus = node.myListStatus as MyAnimeListStatus;
-      if (myListStatus.status == null || !validMyListStatus.contains(myListStatus.status)) {
-        continue;
-      }
-      if (myListStatus.status!.equals("watching")) {
-        if (!user.pref.notifPref.onWatchingListUpdated) {
+      if (node.myListStatus is MyAnimeListStatus) {
+        var myListStatus = node?.myListStatus as MyAnimeListStatus;
+        if (myListStatus?.status == null) {
           continue;
         }
-      }
-
-      if (myListStatus.status!.equals("plan_to_watch")) {
-        if (!user.pref.notifPref.onPTWGoesToWatching) {
+        if (!validMyListStatus.contains(myListStatus.status)) {
+          await _cancelAlertsFor(node.id!);
           continue;
         }
-      }
-      String body;
-      NotificationChannel channel;
-      if (myListStatus.status!.equals("watching")) {
-        body = S.current.Notif_Update_watchList;
-        channel = NotificationChannel.watching();
-      } else {
-        body = S.current.Notif_Update_PTW;
-        channel = NotificationChannel.planToWatch();
-      }
+        if (myListStatus.status!.equals("watching")) {
+          if (!user.pref.notifPref.onWatchingListUpdated) {
+            continue;
+          }
+        }
 
-      if (scheduleData.containsKey(node.id)) {
-        _scheduleUsingLiveChart(
-          scheduleData[node.id]!,
-          myListStatus,
-          node,
-          nowDate,
-          body,
-          channel,
-        );
-      } else {
-        logDal("No schedule data for ${node.title}");
+        if (myListStatus.status!.equals("plan_to_watch")) {
+          if (!user.pref.notifPref.onPTWGoesToWatching) {
+            continue;
+          }
+        }
+        String body;
+        NotificationChannel channel;
+        if (myListStatus.status!.equals("watching")) {
+          body = S.current.Notif_Update_watchList;
+          channel = NotificationChannel.watching();
+        } else {
+          body = S.current.Notif_Update_PTW;
+          channel = NotificationChannel.planToWatch();
+        }
+
+        if (scheduleData.containsKey(node.id)) {
+          _scheduleUsingLiveChart(
+            scheduleData[node.id]!,
+            myListStatus,
+            node,
+            nowDate,
+            body,
+            channel,
+          );
+        } else {
+          logDal("No schedule data for ${node.title}");
+          if (scheduleData.isNotEmpty &&
+              (node.status?.equals('finished_airing') ?? false)) {
+            await _cancelAlertsFor(node.id!);
+          }
+        }
       }
     }
 
@@ -209,18 +238,58 @@ class NotificationService {
     String body,
     NotificationChannel channel,
   ) {
-    String title = "Ep: ${scheduleData.episode} of ${node.title} is out!";
-
-    var nextDate = DateTime.fromMillisecondsSinceEpoch(scheduleData.timestamp! * 1000);
-
-    showNotification(
-      serviceId: 21,
-      title: title,
-      body: body,
-      node: node,
-      exactDate: nextDate,
-      channel: channel,
+    final nextDate =
+        DateTime.fromMillisecondsSinceEpoch(scheduleData.timestamp! * 1000);
+    final alerts = planEpisodeAlerts(
+      nextEpisode: scheduleData.episode ?? 1,
+      nextAirDate: nextDate,
+      now: nowDate,
+      totalEpisodes: node.numEpisodes,
+      horizon: Platform.isLinux ? 1 : _alertHorizon,
     );
+    for (final alert in alerts) {
+      showNotification(
+        serviceId: 21,
+        index: alert.index,
+        episode: alert.episode,
+        title: "Ep: ${alert.episode} of ${node.title} is out!",
+        body: body,
+        node: node,
+        exactDate: alert.date,
+        channel: channel,
+      );
+    }
+  }
+
+  static const _alertHorizon = 4;
+
+  static int _notificationId(int serviceId, int nodeId, int index) =>
+      serviceId * 1000000 + nodeId * 10 + index;
+
+  Future<void> _cancelAlertsFor(int nodeId) async {
+    if (Platform.isLinux) return;
+    for (var i = 0; i < _alertHorizon; i++) {
+      try {
+        await flutterLocalNotificationsPlugin.cancel(
+          id: _notificationId(21, nodeId, i),
+        );
+      } catch (e) {
+        logDal(e);
+      }
+    }
+  }
+
+  Future<void> _clearLegacyRepeatingAlerts() async {
+    if (Platform.isLinux) return;
+    const key = 'episodeAlertsV2';
+    try {
+      if (await CacheManager.instance.getValue(key) != null) return;
+      await flutterLocalNotificationsPlugin.cancelAll();
+      await CacheManager.instance.setValue(key, '1');
+      user.pref.notifPref.daySubscribed = null;
+    } catch (e) {
+      logDal(e);
+    }
   }
 
   static final iconPath =
@@ -229,6 +298,7 @@ class NotificationService {
   void showNotification({
     int episode = 1,
     int serviceId = 21,
+    int index = 0,
     Node? node,
     String? title,
     String? body,
@@ -245,12 +315,13 @@ class NotificationService {
     }
 
     logDal(
-        "${serviceId * 100 + node!.id!} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
+        "${_notificationId(serviceId, node!.id!, index)} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
 
     String? imagePath;
     FilePathAndroidBitmap? largeIconBitmap;
     if (node.mainPicture?.large != null && node.title != null) {
-      imagePath = await _downloadAndSaveFile(node.mainPicture!.large!, node.title!.getFormattedTitleForHtml(true)!);
+      imagePath = await _downloadAndSaveFile(node.mainPicture!.large!,
+          node.title!.getFormattedTitleForHtml(true)!);
     }
 
     StyleInformation? styleInfo;
@@ -273,19 +344,24 @@ class NotificationService {
       if (Platform.isLinux) {
         final delay = exactDate?.difference(DateTime.now()) ?? addTime;
         if (delay.isNegative) {
-          await _showLinuxNotification(serviceId, node, title, body, episode, imagePath);
+          await _showLinuxNotification(
+              serviceId, node, title, body, episode, imagePath);
         } else {
           Timer(delay, () async {
-            await _showLinuxNotification(serviceId, node, title, body, episode, imagePath);
+            await _showLinuxNotification(
+                serviceId, node, title, body, episode, imagePath);
           });
         }
       } else {
         await flutterLocalNotificationsPlugin.zonedSchedule(
-          id: serviceId * 100 + node.id!,
-          title: _replaceTags(title) ?? "DailyAnimeList - ${S.current.Episode_Reminder}",
-          body: _replaceTags(body) ?? "${node.title} - Episode $episode ${S.current.just_got_aired}!!",
-          scheduledDate:
-              exactDate != null ? tz.TZDateTime.from(exactDate, tz.local) : tz.TZDateTime.now(tz.local).add(addTime),
+          id: _notificationId(serviceId, node.id!, index),
+          title: _replaceTags(title) ??
+              "DailyAnimeList - ${S.current.Episode_Reminder}",
+          body: _replaceTags(body) ??
+              "${node.title} - Episode $episode ${S.current.just_got_aired}!!",
+          scheduledDate: exactDate != null
+              ? tz.TZDateTime.from(exactDate, tz.local)
+              : tz.TZDateTime.now(tz.local).add(addTime),
           notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               channel.channelId,
@@ -300,7 +376,6 @@ class NotificationService {
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           payload: jsonEncode(node.toJson()),
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
       }
     } catch (e) {
@@ -308,15 +383,18 @@ class NotificationService {
     }
   }
 
-  Future<void> _showLinuxNotification(
-      int serviceId, Node node, String? title, String? body, int episode, String? imagePath) async {
-    final cleanTitle = _replaceTags(title) ?? "DailyAnimeList - ${S.current.Episode_Reminder}";
-    final cleanBody = _replaceTags(body) ?? "${node.title} - Episode $episode ${S.current.just_got_aired}!!";
+  Future<void> _showLinuxNotification(int serviceId, Node node, String? title,
+      String? body, int episode, String? imagePath) async {
+    final cleanTitle =
+        _replaceTags(title) ?? "DailyAnimeList - ${S.current.Episode_Reminder}";
+    final cleanBody = _replaceTags(body) ??
+        "${node.title} - Episode $episode ${S.current.just_got_aired}!!";
 
     if (LinuxDesktopHelper.hasLibNotify) {
       try {
         final iconPath = LinuxDesktopHelper.appIconPath;
-        final LinuxNotificationIcon? linuxIcon = iconPath != null ? FilePathLinuxIcon(iconPath) : null;
+        final LinuxNotificationIcon? linuxIcon =
+            iconPath != null ? FilePathLinuxIcon(iconPath) : null;
 
         await flutterLocalNotificationsPlugin.show(
           id: serviceId * 100 + node.id!,
@@ -341,7 +419,11 @@ class NotificationService {
 
   String? _replaceTags(String? body) {
     if (body == null) return null;
-    return body.replaceAll('<b>', '').replaceAll('</b>', '').replaceAll('<i>', '').replaceAll('</i>', '');
+    return body
+        .replaceAll('<b>', '')
+        .replaceAll('</b>', '')
+        .replaceAll('<i>', '')
+        .replaceAll('</i>', '');
   }
 
   Future<String?> _downloadAndSaveFile(String url, String fileName) async {
@@ -360,10 +442,12 @@ class NotificationService {
 
   Future<void> askForPermission() async {
     if (Platform.isLinux) return;
-    if (user.pref.notifPref.onPTWGoesToWatching || user.pref.notifPref.onWatchingListUpdated) {
+    if (user.pref.notifPref.onPTWGoesToWatching ||
+        user.pref.notifPref.onWatchingListUpdated) {
       final notifPerm = await Permission.notification.status;
       final alamPerm = await Permission.scheduleExactAlarm.status;
-      if (notifPerm == PermissionStatus.denied || alamPerm == PermissionStatus.denied) {
+      if (notifPerm == PermissionStatus.denied ||
+          alamPerm == PermissionStatus.denied) {
         bool allowed = (await showConfirmationDialog(
               alertTitle: S.current.ConfirmNotifPerm,
               desc: S.current.ConfirmNotifPermDesc,
@@ -383,24 +467,31 @@ class NotificationService {
 
   Future<bool> _askNotifPermissionUsingLocal() async {
     if (Platform.isLinux) return true;
-    FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+    FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+        FlutterLocalNotificationsPlugin();
     return ((await _getAlarmPerm(flutterLocalNotificationsPlugin)) ?? false) &&
-        ((await _getNotificationPerm(flutterLocalNotificationsPlugin)) ?? false);
+        ((await _getNotificationPerm(flutterLocalNotificationsPlugin)) ??
+            false);
   }
 
-  Future<bool?> _getAlarmPerm(FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
+  Future<bool?> _getAlarmPerm(
+      FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     return await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.requestExactAlarmsPermission();
   }
 
-  Future<bool?> _getNotificationPerm(FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
+  Future<bool?> _getNotificationPerm(
+      FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     return await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
   }
 
-  static void onDidReceiveBackgroundNotificationResponse(NotificationResponse details) {
+  static void onDidReceiveBackgroundNotificationResponse(
+      NotificationResponse details) {
     logDal(details);
   }
 

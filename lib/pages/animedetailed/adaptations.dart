@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/main.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/util/pathutils.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ class AdaptationsWidget extends StatelessWidget {
                         child: CachedNetworkImage(
                           fit: BoxFit.cover,
                           imageUrl: imageUrl,
+                          memCacheWidth: decodeWidthFor(context, width: 160),
                         ),
                       ),
                     ),

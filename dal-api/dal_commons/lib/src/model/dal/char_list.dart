@@ -1,4 +1,4 @@
-import 'package:dal_commons/src/model/dal/commonV4.dart';
+import 'package:dal_commons/src/model/dal/external_common.dart';
 
 class CharacterListData {
   List<CharData>? data;

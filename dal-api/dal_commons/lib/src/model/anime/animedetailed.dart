@@ -9,7 +9,7 @@ import 'package:dal_commons/src/model/anime/season.dart';
 import 'package:dal_commons/src/model/anime/animestudio.dart';
 
 import '../global/recommendation.dart';
-import '../jikan/jikan_anime.dart';
+import '../external/external_anime.dart';
 import 'animestatistics.dart';
 import 'detailedmixin.dart';
 import 'themesong.dart';
@@ -211,7 +211,7 @@ class AnimeDetailed extends Node with AnimeDetailedMixin {
     };
   }
 
-  static AnimeDetailed fromJikanJson(JikanAnime j) {
+  static AnimeDetailed fromExternalJson(ExternalAnime j) {
     return AnimeDetailed(
       id: j.malId,
       mainPicture: Picture(

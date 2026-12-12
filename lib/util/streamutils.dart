@@ -103,17 +103,46 @@ class StreamListener<T> {
 
 extension StreamExtensions<T> on Stream<T> {
   Stream<T> throttle(Duration duration) {
-    Timer? throttleTimer;
-    StreamController<T> resultStreamController = StreamController<T>();
+    late final StreamController<T> controller;
+    StreamSubscription<T>? subscription;
+    Timer? timer;
+    T? pending;
+    var hasPending = false;
 
-    listen((event) {
-      // here events are ignored if the timer is active
-      if (throttleTimer == null || !throttleTimer!.isActive) {
-        throttleTimer = Timer(duration, () {});
-        resultStreamController.add(event);
-      }
-    });
+    void startWindow() {
+      timer = Timer(duration, () {
+        if (hasPending) {
+          final value = pending as T;
+          hasPending = false;
+          pending = null;
+          controller.add(value);
+          startWindow();
+        }
+      });
+    }
 
-    return resultStreamController.stream;
+    controller = StreamController<T>(
+      onListen: () {
+        subscription = listen(
+          (event) {
+            if (timer == null || !timer!.isActive) {
+              controller.add(event);
+              startWindow();
+            } else {
+              pending = event;
+              hasPending = true;
+            }
+          },
+          onError: controller.addError,
+          onDone: controller.close,
+        );
+      },
+      onCancel: () {
+        timer?.cancel();
+        return subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 }

@@ -268,85 +268,84 @@ List<BaseNode> _sortListCustom(
   SortFilterDisplay _sortFilterDisplay,
   Map<int, ScheduleData> scheduleForMalIds,
 ) {
+  final sortOption = _sortFilterDisplay.sort;
+  final asc = sortOption.order == SortOrder.Ascending;
+  final reversed = sortOption.value == 'popularity';
+  final now = DateTime.now();
+  final keys = <BaseNode, dynamic>{
+    for (final node in list)
+      if (node.content != null)
+        node: _sortKey(node.content!, sortOption.value, asc, now,
+            scheduleForMalIds),
+  };
+
   return list.sorted((b1, b2) {
-    var n1 = b1.content;
-    var n2 = b2.content;
-    if (n1 != null && n2 != null) {
-      var sortOption = _sortFilterDisplay.sort;
-      var asc = sortOption.order == SortOrder.Ascending;
-      var n1Value = n1.toJson()[sortOption.value];
-      var n2Value = n2.toJson()[sortOption.value];
-      int compare;
-      switch (sortOption.value) {
-        case 'anime_title':
-          n1Value = getNodeTitle(n1);
-          n2Value = getNodeTitle(n2);
-          break;
-        case 'list_score':
-          try {
-            n1Value = (n1.myListStatus as dynamic)?.score;
-            n2Value = (n2.myListStatus as dynamic)?.score;
-          } catch (e) {}
-          break;
-        case 'anime_start_date':
-          try {
-            n1Value = (n1.myListStatus as dynamic)?.startDate;
-            n2Value = (n2.myListStatus as dynamic)?.startDate;
-          } catch (e) {}
-          break;
-        case 'list_updated_at':
-          try {
-            n1Value = (n1.myListStatus as dynamic)?.updatedAt;
-            n2Value = (n2.myListStatus as dynamic)?.updatedAt;
-          } catch (e) {}
-          break;
-        case 'num_episodes':
-          if (n1Value == null || n1Value == 0) {
-            n1Value = _getEpisodes(scheduleForMalIds[n1.id]) ?? n1Value;
-          }
-          if (n2Value == null || n2Value == 0) {
-            n2Value = _getEpisodes(scheduleForMalIds[n2.id]) ?? n2Value;
-          }
-          break;
-        case 'release_date':
-          try {
-            final int? t1 = scheduleForMalIds[n1.id]?.timestamp;
-            final int? t2 = scheduleForMalIds[n2.id]?.timestamp;
-            final now = DateTime.now();
-            if (t1 != null) {
-              var dateTime = DateTime.fromMillisecondsSinceEpoch(t1 * 1000);
-              n1Value = -dateTime.difference(now).inMinutes;
-            } else {
-              n1Value = asc ? 100000 : -100000;
-            }
-            if (t2 != null) {
-              var dateTime = DateTime.fromMillisecondsSinceEpoch(t2 * 1000);
-              n2Value = -dateTime.difference(now).inMinutes;
-            } else {
-              n2Value = asc ? 100000 : -100000;
-            }
-          } catch (e) {}
-          break;
-        case 'popularity':
-          final temp = n1Value;
-          n1Value = n2Value;
-          n2Value = temp;
-          break;
-        default:
-      }
-      if (n1Value == null && n2Value == null) {
-        compare = 0;
-      } else if (n1Value == null) {
-        compare = -1;
-      } else if (n2Value == null) {
-        compare = 1;
-      } else {
-        compare = n1Value.compareTo(n2Value);
-      }
-      return asc ? compare : -compare;
+    if (b1.content == null || b2.content == null) return 0;
+    var n1Value = keys[b1];
+    var n2Value = keys[b2];
+    if (reversed) {
+      final temp = n1Value;
+      n1Value = n2Value;
+      n2Value = temp;
     }
-    return 0;
+    int compare;
+    if (n1Value == null && n2Value == null) {
+      compare = 0;
+    } else if (n1Value == null) {
+      compare = -1;
+    } else if (n2Value == null) {
+      compare = 1;
+    } else {
+      compare = n1Value.compareTo(n2Value);
+    }
+    return asc ? compare : -compare;
   });
+}
+
+dynamic _sortKey(
+  Node node,
+  String sortValue,
+  bool asc,
+  DateTime now,
+  Map<int, ScheduleData> scheduleForMalIds,
+) {
+  var value = node.toJson()[sortValue];
+  switch (sortValue) {
+    case 'anime_title':
+      return getNodeTitle(node);
+    case 'list_score':
+      try {
+        return (node.myListStatus as dynamic)?.score;
+      } catch (e) {}
+      break;
+    case 'anime_start_date':
+      try {
+        return (node.myListStatus as dynamic)?.startDate;
+      } catch (e) {}
+      break;
+    case 'list_updated_at':
+      try {
+        return (node.myListStatus as dynamic)?.updatedAt;
+      } catch (e) {}
+      break;
+    case 'num_episodes':
+      if (value == null || value == 0) {
+        value = _getEpisodes(scheduleForMalIds[node.id]) ?? value;
+      }
+      break;
+    case 'release_date':
+      try {
+        final int? timestamp = scheduleForMalIds[node.id]?.timestamp;
+        if (timestamp != null) {
+          final dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+          return -dateTime.difference(now).inMinutes;
+        }
+        return asc ? 100000 : -100000;
+      } catch (e) {}
+      break;
+    default:
+  }
+  return value;
 }
 
 int? _getEpisodes(ScheduleData? node) {

@@ -2,6 +2,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/widgets/customfuture.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -195,6 +196,11 @@ class _FeaturedScreenState extends State<FeaturedScreen> {
               fit: BoxFit.cover,
               width: double.infinity,
               height: imageWidth * 1.4,
+              memCacheWidth: decodeWidthFor(
+                context,
+                width: imageWidth,
+                height: imageWidth * 1.4,
+              ),
             ),
           ),
         SB.h20,

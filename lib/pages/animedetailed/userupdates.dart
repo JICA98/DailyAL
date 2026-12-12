@@ -1,4 +1,4 @@
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
@@ -39,7 +39,7 @@ class _UserUpdatesPageState extends State<UserUpdatesPage>
   @override
   void initState() {
     super.initState();
-    updatesFuture = JikanHelper.getUserUpdates(widget.category, widget.id);
+    updatesFuture = ExternalApi.getUserUpdates(widget.category, widget.id);
   }
 
   @override

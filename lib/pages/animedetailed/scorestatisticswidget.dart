@@ -1,5 +1,5 @@
-import 'package:dailyanimelist/api/jikan_models.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_models.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +20,7 @@ class ScoreStatisticsWidget extends StatefulWidget {
 
 class _ScoreStatisticsWidgetState extends State<ScoreStatisticsWidget>
     with AutomaticKeepAliveClientMixin {
-  late Future<JikanAnimeStatistics?> statisticsFuture;
+  late Future<ExternalAnimeStatistics?> statisticsFuture;
   List<double> statList = [];
   List<double> statListHeight = [];
   List<String> statName = [];
@@ -29,7 +29,7 @@ class _ScoreStatisticsWidgetState extends State<ScoreStatisticsWidget>
   @override
   void initState() {
     super.initState();
-    statisticsFuture = JikanHelper.getAnimeScoreStatistics(widget.id);
+    statisticsFuture = ExternalApi.getAnimeScoreStatistics(widget.id);
   }
 
   void _animateBars(List<ScoreStatistics> scoreList) {
@@ -63,7 +63,7 @@ class _ScoreStatisticsWidgetState extends State<ScoreStatisticsWidget>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return FutureBuilder<JikanAnimeStatistics?>(
+    return FutureBuilder<ExternalAnimeStatistics?>(
       future: statisticsFuture,
       builder: (context, snapshot) {
         // Handle loading state
