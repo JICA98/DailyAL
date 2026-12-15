@@ -25,3 +25,32 @@ List<PlannedAlert> planEpisodeAlerts({
   }
   return alerts;
 }
+
+/// Slots that a plan does not use. An alert left in such a slot by an earlier
+/// run is out of date and has to be cancelled, or it fires twice.
+List<int> staleAlertSlots(List<PlannedAlert> alerts, {int horizon = 4}) {
+  final used = alerts.map((a) => a.index).toSet();
+  return [
+    for (var i = 0; i < horizon; i++)
+      if (!used.contains(i)) i,
+  ];
+}
+
+bool wantsEpisodeAlerts(
+  String? status, {
+  required bool onWatching,
+  required bool onPlanToWatch,
+}) {
+  switch (status) {
+    case 'watching':
+      return onWatching;
+    case 'plan_to_watch':
+      return onPlanToWatch;
+    default:
+      return false;
+  }
+}
+
+/// Scheduled episode alerts use ids of the form `serviceId * 1000000 + ...`.
+bool isEpisodeAlertId(int id, {int serviceId = 21}) =>
+    id ~/ 1000000 == serviceId;

@@ -47,6 +47,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               onToggled: (value) {
                 user.pref.notifPref.onWatchingListUpdated = value;
                 user.setIntance();
+                NotificationService().rebuildEpisodeAlerts();
                 if (mounted) setState(() {});
               },
             ),
@@ -58,6 +59,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               onToggled: (value) {
                 user.pref.notifPref.onPTWGoesToWatching = value;
                 user.setIntance();
+                NotificationService().rebuildEpisodeAlerts();
                 if (mounted) setState(() {});
               },
             ),
@@ -83,6 +85,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               user.pref.notifPref.onWatchingListUpdated = true;
               await user.setIntance();
               await NotificationService().askForPermission();
+              NotificationService().rebuildEpisodeAlerts();
               if (mounted) setState(() {});
             },
           ),
