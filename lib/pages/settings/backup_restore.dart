@@ -11,7 +11,7 @@ import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/file_service.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class BackUpAndRestorePage extends StatefulWidget {

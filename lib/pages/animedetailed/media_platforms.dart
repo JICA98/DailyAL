@@ -4,7 +4,7 @@ import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dal_commons/commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AddtionalMediaPlatforms extends StatefulWidget {
   final List<AnimeLink> links;

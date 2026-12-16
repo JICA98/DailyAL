@@ -1,7 +1,7 @@
 import 'package:dailyanimelist/screens/plainscreen.dart';
 import 'package:dailyanimelist/widgets/customfuture.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dal_commons/dal_commons.dart';
 
 class TabScreen<T> extends StatefulWidget {

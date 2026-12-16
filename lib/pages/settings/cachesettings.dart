@@ -2,7 +2,7 @@ import 'package:dailyanimelist/pages/settings/customsettings.dart';
 import 'package:dailyanimelist/pages/settings/dropdowncustom.dart';
 import 'package:dailyanimelist/pages/settings/settingheader.dart';
 import 'package:dailyanimelist/widgets/slivers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 
 import '../../constant.dart';

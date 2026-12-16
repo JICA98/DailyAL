@@ -7,7 +7,7 @@ import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/home/animecard.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

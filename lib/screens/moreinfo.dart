@@ -8,7 +8,7 @@ import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/screens/seasonal_screen.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dal_commons/commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dal_commons/dal_commons.dart';
 
 void onStudioTap(AnimeStudio e, BuildContext context) {

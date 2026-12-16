@@ -13,7 +13,7 @@ import 'package:dailyanimelist/widgets/slivers.dart';
 import 'package:dailyanimelist/widgets/user/contentlistwidget.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:dal_commons/src/model/anime/anime_graph.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 
 enum RelatedSelectedView {

@@ -27,7 +27,7 @@ import 'package:dailyanimelist/widgets/user/userchart.dart';
 import 'package:dailyanimelist/user/userlistcache.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _UserPagePref {
   int? tabIndex;

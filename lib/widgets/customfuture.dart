@@ -3,7 +3,7 @@ import 'package:dailyanimelist/extensions.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/user/hompagepref.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 

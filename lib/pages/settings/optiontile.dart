@@ -1,6 +1,6 @@
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/widgets/home/accordion.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../constant.dart';
 import '../../main.dart';

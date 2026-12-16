@@ -13,7 +13,7 @@ import 'package:dailyanimelist/user/userpref.dart';
 import 'package:dailyanimelist/util/homepageutils.dart';
 import 'package:dal_api/dal_local_api.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';

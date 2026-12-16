@@ -11,7 +11,7 @@ import 'package:dailyanimelist/screens/plainscreen.dart';
 import 'package:dailyanimelist/widgets/home/animecard.dart';
 import 'package:dailyanimelist/widgets/selectbottom.dart';
 import 'package:dal_commons/commons.dart' as dal;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:graphview/GraphView.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';

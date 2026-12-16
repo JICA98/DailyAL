@@ -12,7 +12,7 @@ import 'package:dailyanimelist/widgets/loading/shimmerwidget.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UserUpdatesPage extends StatefulWidget {
   final int id;

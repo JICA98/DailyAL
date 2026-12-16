@@ -6,7 +6,7 @@ import 'package:dailyanimelist/pages/settings/userprefsetting.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/home/accordion.dart';
 import 'package:dailyanimelist/widgets/will_pop_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 bool get hasNewFeatures {
   return [

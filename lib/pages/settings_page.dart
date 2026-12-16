@@ -25,7 +25,7 @@ import 'package:dailyanimelist/main.dart';
 import 'dart:io';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:line_icons/line_icons.dart';
 
 class SettingsPage extends StatefulWidget {

@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum HistoryDataType {
   query,

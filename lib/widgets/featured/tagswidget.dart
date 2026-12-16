@@ -3,7 +3,7 @@ import 'package:dailyanimelist/enums.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/widgets/search/filtermodal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/extensions.dart';
 import 'package:dal_commons/dal_commons.dart';
 

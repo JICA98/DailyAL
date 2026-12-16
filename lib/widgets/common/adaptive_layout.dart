@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 
 /// A widget that builds different layouts based on screen size

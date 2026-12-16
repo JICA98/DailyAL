@@ -1,8 +1,8 @@
 import 'package:dailyanimelist/screens/forumtopicsscreen.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../constant.dart';
 import '../../main.dart';

@@ -14,7 +14,7 @@ import 'package:dailyanimelist/screens/seasonal_screen.dart';
 import 'package:dailyanimelist/user/hompagepref.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/widgets/search/filtermodal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dal_commons/dal_commons.dart';

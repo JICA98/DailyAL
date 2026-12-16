@@ -2,7 +2,7 @@ import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/screens/characterscreen.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dal_commons/commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../main.dart';
 
