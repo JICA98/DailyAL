@@ -1,6 +1,6 @@
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/widgets/will_pop_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsSliverHeader extends StatelessWidget {
   final VoidCallback? onPressed;

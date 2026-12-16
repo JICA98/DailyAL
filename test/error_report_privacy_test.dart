@@ -15,8 +15,8 @@ void main() {
   test('error reports do not look up or include the username', () async {
     SharedPreferences.setMockInitialValues({});
     user = User.fromJson({});
-    dotenv.testLoad(
-        fileInput:
+    dotenv.loadFromString(
+        envString:
             'APP_CONFIG_URL=https://config.test\nERROR_REPORT_URL=https://errors.test');
 
     final previousPresentError = FlutterError.presentError;

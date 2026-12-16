@@ -1,7 +1,7 @@
 import 'package:dailyanimelist/api/external_models.dart';
 import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/widgets/shimmecolor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class ScoreStatisticsWidget extends StatefulWidget {

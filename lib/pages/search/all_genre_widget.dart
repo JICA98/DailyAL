@@ -16,7 +16,7 @@ import 'package:dailyanimelist/widgets/shimmecolor.dart';
 import 'package:dailyanimelist/widgets/slivers.dart';
 import 'package:dailyanimelist/widgets/translator.dart';
 import 'package:dal_commons/commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AllGenreWidget extends StatelessWidget {
   final String category;

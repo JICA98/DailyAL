@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:dailyanimelist/widgets/user/stats_screen.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 

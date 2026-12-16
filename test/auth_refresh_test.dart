@@ -15,8 +15,8 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
-    dotenv.testLoad(
-      fileInput: 'MAL_CLIENT_ID=test\nMAL_CLIENT_SECRET=secret',
+    dotenv.loadFromString(
+      envString: 'MAL_CLIENT_ID=test\nMAL_CLIENT_SECRET=secret',
     );
     user = User.fromJson({});
     user.status = AuthStatus.AUTHENTICATED;

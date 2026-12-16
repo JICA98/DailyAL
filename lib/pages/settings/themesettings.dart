@@ -12,7 +12,7 @@ import 'package:dailyanimelist/widgets/selectbottom.dart';
 import 'package:dailyanimelist/widgets/togglebutton.dart';
 import 'package:dailyanimelist/widgets/will_pop_widget.dart';
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../constant.dart';

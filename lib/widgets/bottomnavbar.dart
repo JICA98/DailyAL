@@ -5,7 +5,7 @@ import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/widgets/customfuture.dart';
 
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:line_icons/line_icon.dart';
 
 class BottomNavBar extends StatefulWidget {

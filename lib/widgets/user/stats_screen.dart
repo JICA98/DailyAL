@@ -23,7 +23,7 @@ import 'package:dailyanimelist/widgets/user/charts/stats_chart.dart';
 import 'package:dailyanimelist/widgets/user/contentlistwidget.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 final userChartDefaultColors = [
@@ -442,7 +442,7 @@ class _UserStatsScreenState extends State<UserStatsScreen> {
       bottom: Text('$unrankedShows ${S.current.Un_Ranked_Shows}'),
       child: BarChartWidget(
         getTitlesWidget: (value, meta) => SideTitleWidget(
-          axisSide: meta.axisSide,
+          meta: meta,
           space: 10,
           child: Text(keys.elementAt(value.toInt()).toString(),
               style: Theme.of(context).textTheme.labelSmall),

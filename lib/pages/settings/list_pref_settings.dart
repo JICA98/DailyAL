@@ -6,7 +6,7 @@ import 'package:dailyanimelist/pages/settings/customsettings.dart';
 import 'package:dailyanimelist/pages/settings/optiontile.dart';
 import 'package:dailyanimelist/widgets/selectbottom.dart';
 import 'package:dailyanimelist/widgets/user/customizedlist.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ListPreferenceSettings extends StatefulWidget {
   const ListPreferenceSettings({super.key});

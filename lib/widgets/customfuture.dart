@@ -3,7 +3,8 @@ import 'package:dailyanimelist/extensions.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/user/hompagepref.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
@@ -177,58 +178,74 @@ class InfinitePagination<T> extends StatefulWidget {
 }
 
 class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
-  int pageIndex = 0;
   int _pageSize = 20;
   ScrollController? _scrollController;
-  late PagingController<int, List<T>> _pagingController;
-  bool fetchingPage = false;
+  late final PagingController<int, List<T>> _pagingController;
+
+  /// Page keys are offsets: the next page starts after the items loaded so
+  /// far. A page shorter than [_pageSize] is the last one.
+  int _nextOffset = 0;
+  bool _reachedEnd = false;
 
   @override
   void initState() {
     super.initState();
-    _pagingController = PagingController(firstPageKey: 0)
-      ..addPageRequestListener((pageKey) {
-        _fetchPage(pageKey);
-      });
     _pageSize = widget.pageSize;
     _scrollController = widget.scrollController;
+    _pagingController = PagingController<int, List<T>>(
+      getNextPageKey: (_) => _reachedEnd ? null : _nextOffset,
+      fetchPage: _fetchPage,
+    )..addListener(_onPagingChanged);
   }
 
   @override
   void dispose() {
+    _pagingController.removeListener(_onPagingChanged);
     _pagingController.dispose();
     super.dispose();
   }
 
-  Future<void> _fetchPage(int pageKey) async {
+  Future<List<List<T>>> _fetchPage(int offset) async {
+    final List<T> newItems;
     try {
-      final newItems = (await widget.future(pageKey)) ?? [];
-      if (!mounted) return;
-      final isLastPage = newItems.length < _pageSize;
-      final chunked = transformItems(newItems);
-      if (isLastPage) {
-        _pagingController.appendLastPage(chunked);
-      } else {
-        final nextPageKey = pageKey + newItems.length;
-        _pagingController.appendPage(chunked, nextPageKey);
-      }
+      newItems = await widget.future(offset);
+    } on Exception {
+      rethrow;
     } catch (error) {
-      if (!mounted) return;
-      _pagingController.error = error;
+      // The controller keeps an Exception as the page error and rethrows
+      // anything else; a failed page shows the error indicator instead.
+      throw Exception(error);
     }
-    if (mounted) {
-      setState(() {});
-      if (!widget.enableCustomFilter) {
-        _sendCount();
-      }
+    _nextOffset = offset + newItems.length;
+    _reachedEnd = newItems.length < _pageSize;
+    return transformItems(newItems);
+  }
+
+  /// Rebuilds once a fetch has finished, so the custom filter and the count
+  /// see the new items.
+  void _onPagingChanged() {
+    if (!mounted || _pagingController.value.isLoading) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      // Changed while a frame is being built (a reset from didUpdateWidget):
+      // the widget rebuilds in this frame anyway.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _afterPageChange());
+    } else {
+      _afterPageChange();
+    }
+  }
+
+  void _afterPageChange() {
+    if (!mounted) return;
+    setState(() {});
+    if (!widget.enableCustomFilter) {
+      _sendCount();
     }
   }
 
   void _sendCount() {
-    if (widget.countChange != null) {
-      widget.countChange!(
-          _pagingController.itemList?.expand((e) => e).toList().length ?? 0);
-    }
+    widget.countChange
+        ?.call(_pagingController.value.items.expand((e) => e).length);
   }
 
   List<List<T>> transformItems(List<T> items) {
@@ -242,14 +259,22 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   @override
   void didUpdateWidget(covariant InfinitePagination<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (mounted) {
-      if (oldWidget.displayType != widget.displayType ||
-          oldWidget.gridChildCount != widget.gridChildCount) {
-        _pagingController.itemList = transformItems(
-            _pagingController.itemList?.expand((e) => e).toList() ?? []);
-      }
-      if (_hasKeyChanged(oldWidget.refKey, widget.refKey)) {
-        _pagingController.value = PagingState(nextPageKey: 0);
+    if (_hasKeyChanged(oldWidget.refKey, widget.refKey)) {
+      _nextOffset = 0;
+      _reachedEnd = false;
+      _pagingController.refresh();
+      return;
+    }
+    if (oldWidget.displayType != widget.displayType ||
+        oldWidget.gridChildCount != widget.gridChildCount) {
+      final state = _pagingController.value;
+      if (state.keys.isNotEmpty) {
+        // Re-chunk everything loaded so far into one page; the page keys
+        // are offsets kept in this state, so one key is enough.
+        _pagingController.value = state.copyWith(
+          pages: [transformItems(state.items.expand((e) => e).toList())],
+          keys: [state.keys.last],
+        );
       }
     }
   }
@@ -262,7 +287,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   Widget build(BuildContext context) {
     if (widget.customFilterBuilder != null && widget.enableCustomFilter) {
       final filtered = transformItems(
-          widget.customFilterBuilder!(_pagingController.itemList ?? []));
+          widget.customFilterBuilder!(_pagingController.value.items));
       if (filtered.expand((e) => e).isEmpty)
         return SizedBox.expand(child: showNoContent());
       return ListView.builder(
@@ -272,16 +297,20 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
             widget.itemBuilder(_, PageItem(filtered[index]), index),
       );
     }
-    return PagedListView<int, List<T>>(
-      pagingController: _pagingController,
-      scrollController: _scrollController,
-      builderDelegate: PagedChildBuilderDelegate<List<T>>(
-        firstPageErrorIndicatorBuilder: (_) => showErrorImage(),
-        noItemsFoundIndicatorBuilder: (_) => showNoContent(),
-        noMoreItemsIndicatorBuilder: (_) =>
-            showNoContent(text: S.current.NoMoreItemsFound),
-        itemBuilder: (_, item, index) =>
-            widget.itemBuilder(_, PageItem(item), index),
+    return PagingListener<int, List<T>>(
+      controller: _pagingController,
+      builder: (context, state, fetchNextPage) => PagedListView<int, List<T>>(
+        state: state,
+        fetchNextPage: fetchNextPage,
+        scrollController: _scrollController,
+        builderDelegate: PagedChildBuilderDelegate<List<T>>(
+          firstPageErrorIndicatorBuilder: (_, __) => showErrorImage(),
+          noItemsFoundIndicatorBuilder: (_) => showNoContent(),
+          noMoreItemsIndicatorBuilder: (_) =>
+              showNoContent(text: S.current.NoMoreItemsFound),
+          itemBuilder: (_, item, index) =>
+              widget.itemBuilder(_, PageItem(item), index),
+        ),
       ),
     );
   }

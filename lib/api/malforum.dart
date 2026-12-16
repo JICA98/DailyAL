@@ -11,7 +11,7 @@ import 'package:dailyanimelist/notifservice.dart';
 import 'package:dailyanimelist/widgets/search/filtermodal.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:dal_commons/dal_commons.dart' as nn;
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';

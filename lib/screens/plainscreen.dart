@@ -2,7 +2,7 @@ import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/home/bookmarks_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 
 void _gotoSearch(BuildContext context) {

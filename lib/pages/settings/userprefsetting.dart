@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/home/accordion.dart';
 import 'package:dailyanimelist/widgets/togglebutton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';

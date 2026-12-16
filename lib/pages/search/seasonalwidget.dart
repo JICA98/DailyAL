@@ -9,7 +9,7 @@ import 'package:dailyanimelist/screens/seasonal_screen.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/headerwidget.dart';
 import 'package:dailyanimelist/widgets/user/weeklyanime.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SeasonalWidget extends StatefulWidget {
   static const horizPadding = 20.0;

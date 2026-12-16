@@ -3,7 +3,7 @@ import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Accounts management page – MAL + AniList cards.
 class AccountsSettingsPage extends StatefulWidget {

@@ -12,7 +12,7 @@ const _character = '{"data":[{"mal_id":1,"name":"Spike","images":{}}]}';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    dotenv.testLoad(fileInput: 'MAL_CLIENT_ID=test');
+    dotenv.loadFromString(envString: 'MAL_CLIENT_ID=test');
     user = User.fromJson({});
   });
 

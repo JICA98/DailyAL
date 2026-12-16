@@ -5,7 +5,7 @@ import 'package:dailyanimelist/pages/settings/customsettings.dart';
 import 'package:dailyanimelist/pages/settings/optiontile.dart';
 import 'package:dailyanimelist/theme/font_family.dart';
 import 'package:dailyanimelist/widgets/selectbottom.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FontSettings extends StatefulWidget {
   final bool isIntroPage;

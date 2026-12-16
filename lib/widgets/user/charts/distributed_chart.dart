@@ -10,7 +10,7 @@ import 'package:dailyanimelist/widgets/selectbottom.dart';
 import 'package:dailyanimelist/widgets/user/stats_screen.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScoreItemDistributionWidget extends StatefulWidget {
   final Map<String, Map<String, ScoreItem>> scoreItemMap;

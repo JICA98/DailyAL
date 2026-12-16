@@ -6,7 +6,7 @@ import 'package:dailyanimelist/screens/plainscreen.dart';
 import 'package:dailyanimelist/widgets/customfuture.dart';
 import 'package:dailyanimelist/widgets/forum/forumtopicwidget.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/screens/forumposts.dart';

@@ -1,6 +1,6 @@
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/pages/settings/settingheader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingSliverScreen extends StatelessWidget {
   final Widget? child;

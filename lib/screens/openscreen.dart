@@ -5,7 +5,7 @@ import 'package:dailyanimelist/screens/intro/introscreen.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/widgets/customfuture.dart';
 import 'package:dal_commons/dal_commons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OpenScreen extends StatefulWidget {
   final Node? notifNode;

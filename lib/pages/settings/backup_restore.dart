@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -11,7 +10,7 @@ import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/file_service.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class BackUpAndRestorePage extends StatefulWidget {
@@ -49,29 +48,26 @@ class _BackUpAndRestorePageState extends State<BackUpAndRestorePage> {
 
   Future<void> _restore() async {
     try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles();
+      final picked = await FilePicker.pickFile();
 
-      if (result != null) {
-        var path = result.files.single.path;
-        if (path != null) {
-          File file = File(path);
-          final bytes = await file.readAsBytes();
+      if (picked != null) {
+        // On Android the pick can be a content:// URI without a file path,
+        // so the bytes are read through the picker instead of dart:io.
+        final bytes = await picked.readAsBytes();
+        // Use utf8.decode to properly handle special characters (tildes, ñ, emojis, etc.)
+        final data = utf8.decode(bytes);
 
-          // Use utf8.decode to properly handle special characters (tildes, ñ, emojis, etc.)
-          final data = utf8.decode(bytes);
-
-          final result = await CacheManager.instance.restoreData(data);
-          if (result) {
-            user = await User.getInstance();
-            await user.refreshAuthStatus();
-            await StreamUtils.i.init();
-            await showToast(S.current.Restore_Sucess);
-            restartApp(context);
-          } else {
-            showToast(S.current.Restore_fail);
-          }
-          return;
+        final result = await CacheManager.instance.restoreData(data);
+        if (result) {
+          user = await User.getInstance();
+          await user.refreshAuthStatus();
+          await StreamUtils.i.init();
+          await showToast(S.current.Restore_Sucess);
+          restartApp(context);
+        } else {
+          showToast(S.current.Restore_fail);
         }
+        return;
       }
     } catch (e) {
       print('Restore error: $e');

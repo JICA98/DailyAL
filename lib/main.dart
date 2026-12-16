@@ -21,9 +21,8 @@ import 'package:dal_api/dal_local_api.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
@@ -176,13 +175,19 @@ class MyApp extends StatelessWidget {
                 fontFamily: user.pref.preferredFont,
               ),
               scrollBehavior: const AppScrollBehavior(),
-              builder: (context, child) =>
-                  DesktopShortcuts(child: child ?? const SizedBox.shrink()),
+              // Several dependencies (fl_chart, flutter_html, photo_view,
+              // flutter_markdown_plus, webview, ...) still use the Material library
+              // of package:flutter. The bridge gives their widgets the app's
+              // theme and Material localizations until they move to
+              // material_ui.
+              // ignore: deprecated_member_use
+              builder: (context, child) => MaterialUiCompatibilityBridge(
+                child:
+                    DesktopShortcuts(child: child ?? const SizedBox.shrink()),
+              ),
               title: 'DailyAL',
               localizationsDelegates: [
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
                 S.delegate,
               ],
               locale: Locale.fromSubtags(languageCode: "en_US"),

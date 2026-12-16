@@ -7,7 +7,7 @@ import 'package:dailyanimelist/screens/user_profile.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/widgets/homeappbar.dart';
 import 'package:dailyanimelist/widgets/user/signinpage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,8 +44,8 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
-    dotenv.testLoad(
-      fileInput: 'MAL_CLIENT_ID=test\nAPP_CONFIG_URL=https://config.test',
+    dotenv.loadFromString(
+      envString: 'MAL_CLIENT_ID=test\nAPP_CONFIG_URL=https://config.test',
     );
     await S.load(const Locale('en'));
     user = User.fromJson({});

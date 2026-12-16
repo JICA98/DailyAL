@@ -10,7 +10,7 @@ import 'package:dailyanimelist/widgets/translator.dart';
 import 'package:dal_commons/commons.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:translator_plus/translator_plus.dart';
 
