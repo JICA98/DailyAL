@@ -417,26 +417,40 @@ class AniListService {
   }) async {
     token ??= user.anilistToken;
     if (token == null) return null;
+    return request(query, variables: variables, token: token);
+  }
 
+  /// Sends one GraphQL request and returns the decoded response body, or null
+  /// when the request fails, times out or the body is not a JSON object.
+  /// Without [token] the request is anonymous, which is enough for public
+  /// data such as airing schedules.
+  static Future<Map<String, dynamic>?> request(
+    String query, {
+    Map<String, dynamic>? variables,
+    String? token,
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
     try {
-      final response = await http.post(
-        Uri.parse(_graphqlUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'query': query,
-          if (variables != null) 'variables': variables,
-        }),
-      );
+      final response = await http
+          .post(
+            Uri.parse(_graphqlUrl),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'query': query,
+              if (variables != null) 'variables': variables,
+            }),
+          )
+          .timeout(timeout);
 
       if (response.statusCode == 200) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
+        final body = jsonDecode(response.body);
+        return body is Map<String, dynamic> ? body : null;
       } else {
-        logDal(
-            'AniList GraphQL error ${response.statusCode}: ${response.body}');
+        logDal('AniList GraphQL error ${response.statusCode}');
         return null;
       }
     } catch (e) {

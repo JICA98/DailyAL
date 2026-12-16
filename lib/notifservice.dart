@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
-import 'package:dailyanimelist/api/anilist_schedule.dart';
+import 'package:dailyanimelist/api/anilist/anilist_schedule.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -139,7 +139,27 @@ class NotificationService {
     }
   }
 
-  Future<void> scheduledNotifcation({bool force = false}) async {
+  /// Alert runs share [_pendingAlertIds] and the scheduled alert slots, so
+  /// they run one after another instead of overlapping.
+  Future<void> _alertRuns = Future.value();
+
+  /// A rebuild that is queued but has not started yet. Quick repeated
+  /// settings changes join it instead of queueing more rebuilds.
+  Future<void>? _queuedRebuild;
+
+  Future<void> _serialized(Future<void> Function() job) {
+    final run = _alertRuns.then((_) => job()).catchError((Object e) {
+      logDal(e);
+    });
+    _alertRuns = run;
+    return run;
+  }
+
+  /// Plans episode alerts once a day, or now with [force].
+  Future<void> scheduledNotifcation({bool force = false}) =>
+      _serialized(() => _scheduleEpisodeAlerts(force: force));
+
+  Future<void> _scheduleEpisodeAlerts({bool force = false}) async {
     var nowDate = DateTime.now();
     await _clearLegacyRepeatingAlerts();
     if (!force && user.pref.notifPref.daySubscribed != null) {
@@ -174,21 +194,21 @@ class NotificationService {
     if (seasonResult?.data == null) return;
     scheduleData ??= {};
 
-    _pendingAlertIds = await _loadPendingAlertIds();
-    final aniList = await fetchAniListSchedule([
-      for (final baseNode in seasonResult!.data!)
-        if (baseNode.content?.id != null &&
-            wantsEpisodeAlerts(
-              (baseNode.content!.myListStatus is MyAnimeListStatus
-                      ? baseNode.content!.myListStatus as MyAnimeListStatus
-                      : null)
-                  ?.status,
-              onWatching: user.pref.notifPref.onWatchingListUpdated,
-              onPlanToWatch: user.pref.notifPref.onPTWGoesToWatching,
-            ))
-          baseNode.content!.id!,
-    ]);
     try {
+      _pendingAlertIds = await _loadPendingAlertIds();
+      final aniList = await fetchAniListSchedule([
+        for (final baseNode in seasonResult!.data!)
+          if (baseNode.content?.id != null &&
+              wantsEpisodeAlerts(
+                (baseNode.content!.myListStatus is MyAnimeListStatus
+                        ? baseNode.content!.myListStatus as MyAnimeListStatus
+                        : null)
+                    ?.status,
+                onWatching: user.pref.notifPref.onWatchingListUpdated,
+                onPlanToWatch: user.pref.notifPref.onPTWGoesToWatching,
+              ))
+            baseNode.content!.id!,
+      ]);
       for (var baseNode in seasonResult.data!) {
         var node = baseNode.content;
         node!.title = getNodeTitle(node);
@@ -256,8 +276,15 @@ class NotificationService {
   /// today and plans them again for the shows the settings still allow. Used
   /// when the alert settings change, so the new choice applies right away
   /// instead of at the next daily run.
-  Future<void> rebuildEpisodeAlerts() async {
-    if (Platform.isLinux) return;
+  Future<void> rebuildEpisodeAlerts() {
+    if (Platform.isLinux) return Future.value();
+    return _queuedRebuild ??= _serialized(() {
+      _queuedRebuild = null;
+      return _rebuildEpisodeAlerts();
+    });
+  }
+
+  Future<void> _rebuildEpisodeAlerts() async {
     final pending = await _loadPendingAlertIds();
     for (final id in pending ?? <int>{}) {
       try {
@@ -267,8 +294,16 @@ class NotificationService {
       }
     }
     user.pref.notifPref.daySubscribed = null;
-    await scheduledNotifcation();
+    await _scheduleEpisodeAlerts(force: true);
   }
+
+  /// Cancels every notification this app scheduled, of any kind, and plans
+  /// the episode alerts again. Queued like the other alert runs, so a run
+  /// already in progress cannot schedule alerts after the clear.
+  Future<void> clearAndRescheduleAll() => _serialized(() async {
+        await flutterLocalNotificationsPlugin.cancelAll();
+        await _scheduleEpisodeAlerts(force: true);
+      });
 
   Future<void> _scheduleAlerts({
     required int nextEpisode,

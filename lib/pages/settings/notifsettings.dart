@@ -113,10 +113,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             text: S.current.Clear_and_reschedule_all_notifications,
             onPressed: () async {
               try {
-                await NotificationService()
-                    .flutterLocalNotificationsPlugin
-                    .cancelAll();
-                NotificationService().scheduledNotifcation(force: true);
+                await NotificationService().clearAndRescheduleAll();
                 showToast("Notifications cleared and rescheduled");
               } catch (e) {
                 logDal(e);

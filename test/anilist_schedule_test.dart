@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:dailyanimelist/api/anilist_schedule.dart';
+import 'package:dailyanimelist/api/anilist/anilist_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -89,5 +89,49 @@ void main() {
     );
 
     expect(result, isEmpty);
+  });
+
+  test('a response in an unexpected shape gives no data instead of throwing',
+      () async {
+    final result = await http.runWithClient(
+      () => fetchAniListSchedule([59088]),
+      () => MockClient((_) async => http.Response(
+            jsonEncode({
+              'data': {
+                'Page': {
+                  'pageInfo': {'hasNextPage': false},
+                  'media': [
+                    null,
+                    'x',
+                    {'idMal': 1, 'airingSchedule': 'none'},
+                    {
+                      'idMal': 2,
+                      'airingSchedule': {
+                        'nodes': [null, {'episode': 3, 'airingAt': 1798215780}],
+                      },
+                    },
+                  ],
+                },
+              },
+            }),
+            200,
+          )),
+    );
+
+    expect(result.keys, [2]);
+    expect(result[2]!.single.episode, 3);
+  });
+
+  test('requests are anonymous', () async {
+    String? authorization = 'unset';
+    await http.runWithClient(
+      () => fetchAniListSchedule([59088]),
+      () => MockClient((request) async {
+        authorization = request.headers['Authorization'];
+        return _page([]);
+      }),
+    );
+
+    expect(authorization, isNull);
   });
 }
