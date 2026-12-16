@@ -10,6 +10,8 @@ dependencies:
   html_unescape: ^2.0.0
   html: ^0.15.0
 
+  shelf: any
+  json_annotation: any
 dev_dependencies:
   lints: ^3.0.0
   test: ^1.16.0

@@ -271,7 +271,7 @@ class _AnimeMangaPlayingChartState extends State<AnimeMangaPlayingChart> {
       double value, TitleMeta meta, num? tryAt, String category, num max) {
     String textValue = _statusTitle(category, value);
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 10,
       child: Column(
         children: [

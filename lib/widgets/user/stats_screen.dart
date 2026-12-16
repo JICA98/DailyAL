@@ -442,7 +442,7 @@ class _UserStatsScreenState extends State<UserStatsScreen> {
       bottom: Text('$unrankedShows ${S.current.Un_Ranked_Shows}'),
       child: BarChartWidget(
         getTitlesWidget: (value, meta) => SideTitleWidget(
-          axisSide: meta.axisSide,
+          meta: meta,
           space: 10,
           child: Text(keys.elementAt(value.toInt()).toString(),
               style: Theme.of(context).textTheme.labelSmall),

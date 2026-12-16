@@ -204,7 +204,7 @@ class _BarChartWidgetState extends State<BarChartWidget> {
         sideTitles: SideTitles(
           showTitles: true,
           getTitlesWidget: (value, meta) => SideTitleWidget(
-            axisSide: meta.axisSide,
+            meta: meta,
             space: 5,
             child: Text(
                 NumberFormat.compact()
@@ -264,7 +264,7 @@ class _BarChartWidgetState extends State<BarChartWidget> {
               e.value.key,
               e.value.value,
               isTouched ? _lighten(barColor, 50) : barColor,
-              BorderSide(
+              borderSide: BorderSide(
                 color: isTouched
                     ? _lighten(Theme.of(context).dividerColor, 50)
                     : Colors.transparent,
