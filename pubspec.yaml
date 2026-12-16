@@ -93,9 +93,7 @@ dependencies:
   open_filex: ^5.0.0
   android_intent_plus: ^6.1.0
   flutter_displaymode: ^0.7.0
-  add_2_calendar:
-    git:
-      url: https://github.com/JICA98/add_2_calendar.git
+  add_2_calendar: ^3.1.1
   flutter_markdown_plus: ^1.1.0
 
   material_ui: ^1.14.0

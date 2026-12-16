@@ -12,12 +12,11 @@ packages:
   add_2_calendar:
     dependency: "direct main"
     description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "5c8056c573255c72751947b75bfc553fc7ba89c5"
-      url: "https://github.com/JICA98/add_2_calendar.git"
-    source: git
-    version: "3.0.1"
+      name: add_2_calendar
+      sha256: "8274d1c7a776fdb46b7b7b9a4ed6b1b80ec8f2a9325fe46e2336687bcbc18ce5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.1"
   analyzer:
     dependency: transitive
     description:
