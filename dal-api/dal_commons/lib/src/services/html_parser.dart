@@ -1264,24 +1264,30 @@ class HtmlParsers {
 
   static parseLiveChartSchedule(Document? doc) {
     if (doc == null) return null;
-    final cards = doc.querySelectorAll('.anime-card') ?? [];
+    // LiveChart changed its markup; both layouts are read.
+    final cards =
+        doc.querySelectorAll('.lc-anime-details-card, .anime-card') ?? [];
     return cards
         .map((e) {
-          final countDownEle = e.querySelector('.episode-countdown time');
+          final countDownEle =
+              e.querySelector('.episode-countdown time, time[data-timestamp]');
           if (countDownEle != null) {
             final timestamp =
                 int.tryParse(countDownEle.attributes['data-timestamp'] ?? '');
-            final episode = _getBeforeInt(
-                e.querySelector('.release-schedule-info')?.text.trim() ?? '',
-                startPattern: 'EP',
-                endPattern: '·');
+            final info = e.querySelector('.release-schedule-info') ??
+                e.querySelector('.lc-anime-details-card__poster-overlays__release-state');
+            final episode = _getBeforeInt(info?.text.trim() ?? '',
+                startPattern: 'EP', endPattern: '·');
             if (timestamp != null && episode != null) {
               final relatedLinksMap = {};
-              e.querySelectorAll('.related-links a').forEach((rl) {
-                final className = rl.className;
+              e
+                  .querySelectorAll(
+                      '.related-links a, .lc-anime-details-card__footer__icon-group a')
+                  .forEach((rl) {
+                final name = rl.className.split(' ').first.replaceAll("-icon", '');
                 final href = rl.attributes['href'];
-                if (href != null) {
-                  relatedLinksMap[className.replaceAll("-icon", '')] = href;
+                if (href != null && name.isNotEmpty) {
+                  relatedLinksMap[name] = href;
                 }
               });
 
