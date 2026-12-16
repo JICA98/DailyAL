@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
+import 'package:dailyanimelist/api/anilist_schedule.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -174,8 +175,21 @@ class NotificationService {
     scheduleData ??= {};
 
     _pendingAlertIds = await _loadPendingAlertIds();
+    final aniList = await fetchAniListSchedule([
+      for (final baseNode in seasonResult!.data!)
+        if (baseNode.content?.id != null &&
+            wantsEpisodeAlerts(
+              (baseNode.content!.myListStatus is MyAnimeListStatus
+                      ? baseNode.content!.myListStatus as MyAnimeListStatus
+                      : null)
+                  ?.status,
+              onWatching: user.pref.notifPref.onWatchingListUpdated,
+              onPlanToWatch: user.pref.notifPref.onPTWGoesToWatching,
+            ))
+          baseNode.content!.id!,
+    ]);
     try {
-      for (var baseNode in seasonResult!.data!) {
+      for (var baseNode in seasonResult.data!) {
         var node = baseNode.content;
         node!.title = getNodeTitle(node);
         final listStatus =
@@ -200,13 +214,27 @@ class NotificationService {
           channel = NotificationChannel.planToWatch();
         }
 
-        if (scheduleData.containsKey(node.id)) {
-          await _scheduleUsingLiveChart(
-            scheduleData[node.id]!,
-            node,
-            nowDate,
-            body,
-            channel,
+        final listed = aniList[node.id];
+        if (listed != null) {
+          await _scheduleAlerts(
+            nextEpisode: listed.first.episode,
+            nextAirDate: listed.first.date,
+            known: listed,
+            node: node,
+            nowDate: nowDate,
+            body: body,
+            channel: channel,
+          );
+        } else if (scheduleData.containsKey(node.id)) {
+          final liveChart = scheduleData[node.id]!;
+          await _scheduleAlerts(
+            nextEpisode: liveChart.episode ?? 1,
+            nextAirDate: DateTime.fromMillisecondsSinceEpoch(
+                liveChart.timestamp! * 1000),
+            node: node,
+            nowDate: nowDate,
+            body: body,
+            channel: channel,
           );
         } else {
           logDal("No schedule data for ${node.title}");
@@ -242,18 +270,19 @@ class NotificationService {
     await scheduledNotifcation();
   }
 
-  Future<void> _scheduleUsingLiveChart(
-    ScheduleData scheduleData,
-    Node node,
-    DateTime nowDate,
-    String body,
-    NotificationChannel channel,
-  ) async {
-    final nextDate =
-        DateTime.fromMillisecondsSinceEpoch(scheduleData.timestamp! * 1000);
+  Future<void> _scheduleAlerts({
+    required int nextEpisode,
+    required DateTime nextAirDate,
+    List<AiringEpisode> known = const [],
+    required Node node,
+    required DateTime nowDate,
+    required String body,
+    required NotificationChannel channel,
+  }) async {
     final alerts = planEpisodeAlerts(
-      nextEpisode: scheduleData.episode ?? 1,
-      nextAirDate: nextDate,
+      nextEpisode: nextEpisode,
+      nextAirDate: nextAirDate,
+      known: known,
       now: nowDate,
       totalEpisodes: node.numEpisodes,
       horizon: Platform.isLinux ? 1 : _alertHorizon,

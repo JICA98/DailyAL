@@ -127,4 +127,45 @@ void main() {
       expect(isEpisodeAlertId(21 * 100 + 1234), isFalse);
     });
   });
+
+  group('known air times', () {
+    test('an episode with a known time uses it instead of the weekly guess',
+        () {
+      final delayed = firstAir.add(const Duration(days: 14));
+      final alerts = planEpisodeAlerts(
+        nextEpisode: 5,
+        nextAirDate: firstAir,
+        now: now,
+        known: [AiringEpisode(5, firstAir), AiringEpisode(6, delayed)],
+      );
+
+      expect(alerts[0].date, firstAir);
+      expect(alerts[1].date, delayed);
+    });
+
+    test('episodes after the last known one follow it by a week', () {
+      final delayed = firstAir.add(const Duration(days: 14));
+      final alerts = planEpisodeAlerts(
+        nextEpisode: 5,
+        nextAirDate: firstAir,
+        now: now,
+        known: [AiringEpisode(5, firstAir), AiringEpisode(6, delayed)],
+      );
+
+      expect(alerts[2].date, delayed.add(const Duration(days: 7)));
+      expect(alerts[3].date, delayed.add(const Duration(days: 14)));
+    });
+
+    test('known times past the last episode are ignored', () {
+      final alerts = planEpisodeAlerts(
+        nextEpisode: 11,
+        nextAirDate: firstAir,
+        now: now,
+        totalEpisodes: 12,
+        known: [AiringEpisode(13, firstAir.add(const Duration(days: 7)))],
+      );
+
+      expect(alerts.map((a) => a.episode), [11, 12]);
+    });
+  });
 }

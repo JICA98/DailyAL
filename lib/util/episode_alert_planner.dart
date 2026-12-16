@@ -6,20 +6,40 @@ class PlannedAlert {
   const PlannedAlert(this.index, this.episode, this.date);
 }
 
+class AiringEpisode {
+  final int episode;
+  final DateTime date;
+
+  const AiringEpisode(this.episode, this.date);
+}
+
+/// Plans up to [horizon] alerts starting at [nextEpisode]. An episode listed
+/// in [known] uses its real air time; any other is placed a week after the
+/// closest earlier episode whose time is known.
 List<PlannedAlert> planEpisodeAlerts({
   required int nextEpisode,
   required DateTime nextAirDate,
   required DateTime now,
   int? totalEpisodes,
   int horizon = 4,
+  List<AiringEpisode> known = const [],
 }) {
+  final knownDates = {for (final k in known) k.episode: k.date};
   final alerts = <PlannedAlert>[];
+  var anchorEpisode = nextEpisode;
+  var anchorDate = nextAirDate;
   for (var i = 0; i < horizon; i++) {
     final episode = nextEpisode + i;
     if (totalEpisodes != null && totalEpisodes > 0 && episode > totalEpisodes) {
       break;
     }
-    final date = nextAirDate.add(Duration(days: 7 * i));
+    final real = knownDates[episode];
+    if (real != null) {
+      anchorEpisode = episode;
+      anchorDate = real;
+    }
+    final date = real ??
+        anchorDate.add(Duration(days: 7 * (episode - anchorEpisode)));
     if (date.isBefore(now)) continue;
     alerts.add(PlannedAlert(i, episode, date));
   }
