@@ -176,7 +176,7 @@ class MyApp extends StatelessWidget {
               ),
               scrollBehavior: const AppScrollBehavior(),
               // Several dependencies (fl_chart, flutter_html, photo_view,
-              // flutter_markdown, webview, ...) still use the Material library
+              // flutter_markdown_plus, webview, ...) still use the Material library
               // of package:flutter. The bridge gives their widgets the app's
               // theme and Material localizations until they move to
               // material_ui.

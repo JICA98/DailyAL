@@ -11,7 +11,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 String githubApiLink = 'https://api.github.com/repos/JICA98/DailyAL/releases';
 String _githubHtmlLink = 'https://github.com/JICA98/DailyAL/releases';
