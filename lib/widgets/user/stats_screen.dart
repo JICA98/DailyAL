@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -58,7 +58,7 @@ class UserStatsScreen extends StatefulWidget {
 }
 
 class _UserStatsScreenState extends State<UserStatsScreen> {
-  UserProfileV4? jikanUser;
+  ExternalUserProfile? externalUser;
   String _category = 'anime';
   Map<String, IconData> _genderTypesMap = {
     "male": Icons.male,
@@ -71,12 +71,12 @@ class _UserStatsScreenState extends State<UserStatsScreen> {
   void initState() {
     super.initState();
     _userProfFuture = _getUserProfileFuture();
-    _setJikanData();
+    _setExternalData();
     if (user.status == AuthStatus.AUTHENTICATED) _setUserInsights();
   }
 
-  void _setJikanData() async {
-    jikanUser = ((await JikanHelper.getUserInfo(
+  void _setExternalData() async {
+    externalUser = ((await ExternalApi.getUserInfo(
             username: widget.username, fromCache: false))
         .data);
     if (mounted) setState(() {});
@@ -99,60 +99,60 @@ class _UserStatsScreenState extends State<UserStatsScreen> {
 
   String _meanScore(UserProf? userProf) {
     return (_category.equals("anime")
-            ? (jikanUser?.statistics?.anime?.meanScore?.toStringAsFixed(2) ??
+            ? (externalUser?.statistics?.anime?.meanScore?.toStringAsFixed(2) ??
                 userProf?.animeStatistics?.meanScore?.toStringAsFixed(2) ??
                 "?")
-            : (jikanUser?.statistics?.manga?.meanScore?.toStringAsFixed(2) ??
+            : (externalUser?.statistics?.manga?.meanScore?.toStringAsFixed(2) ??
                 "?")) +
         " ";
   }
 
   String _entries(UserProf? userProf) {
     return (_category.equals("anime")
-        ? (jikanUser?.statistics?.anime?.totalEntries?.toStringAsFixed(0) ??
+        ? (externalUser?.statistics?.anime?.totalEntries?.toStringAsFixed(0) ??
             userProf?.animeStatistics?.numItems?.toStringAsFixed(0) ??
             "?")
-        : (jikanUser?.statistics?.manga?.totalEntries?.toStringAsFixed(0) ??
+        : (externalUser?.statistics?.manga?.totalEntries?.toStringAsFixed(0) ??
             "?"));
   }
 
   String _days(UserProf? userProf) {
     return (_category.equals("anime")
         ? (userProf?.animeStatistics?.numDaysWatched?.toStringAsFixed(2) ??
-            jikanUser?.statistics?.anime?.daysWatched?.toStringAsFixed(2) ??
+            externalUser?.statistics?.anime?.daysWatched?.toStringAsFixed(2) ??
             "?")
-        : (jikanUser?.statistics?.manga?.daysRead?.toStringAsFixed(2) ?? "?"));
+        : (externalUser?.statistics?.manga?.daysRead?.toStringAsFixed(2) ?? "?"));
   }
 
   String _soFar(UserProf? userProf) {
     return _category.equals("anime")
-        ? ((jikanUser?.statistics?.anime?.episodesWatched?.toString() ??
+        ? ((externalUser?.statistics?.anime?.episodesWatched?.toString() ??
                 userProf?.animeStatistics?.numEpisodes?.toStringAsFixed(0) ??
                 "0") +
             " ${S.current.Episodes}")
-        : ((jikanUser?.statistics?.manga?.chaptersRead?.toString() ?? "0") +
+        : ((externalUser?.statistics?.manga?.chaptersRead?.toString() ?? "0") +
                 " Chps") +
             " - " +
-            (jikanUser?.statistics?.manga?.volumesRead?.toString() ?? "0") +
+            (externalUser?.statistics?.manga?.volumesRead?.toString() ?? "0") +
             " Vols";
   }
 
   String _gender(UserProf? userProf) {
     return (_trimToNull(userProf?.gender) ??
-            _trimToNull(jikanUser?.gender) ??
+            _trimToNull(externalUser?.gender) ??
             S.current.UNKNOWN)
         .toLowerCase();
   }
 
   String _location(UserProf? userProf) {
     return _trimToNull(userProf?.location) ??
-        _trimToNull(jikanUser?.location) ??
+        _trimToNull(externalUser?.location) ??
         S.current.UNKNOWN;
   }
 
   String _birthDay(UserProf? userProf) {
     return _date(userProf?.birthday) ??
-        _trimToNull(jikanUser?.birthday) ??
+        _trimToNull(externalUser?.birthday) ??
         S.current.UNKNOWN;
   }
 
@@ -203,7 +203,7 @@ class _UserStatsScreenState extends State<UserStatsScreen> {
         AnimeMangaPlayingChart(
           userProf: userProf,
           category: _category,
-          jikanUser: jikanUser,
+          externalUser: externalUser,
           isSelf: widget.isSelf,
         ),
         if (user.status == AuthStatus.AUTHENTICATED) ...[

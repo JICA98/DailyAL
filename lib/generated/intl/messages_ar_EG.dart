@@ -238,6 +238,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear": MessageLookupByLibrary.simpleMessage("واضح"),
     "Clear_All": MessageLookupByLibrary.simpleMessage("امسح الكل"),
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage("مسح كل التاريخ"),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage("مسح وإعادة جدولة كافة الإخطارات"),
     "Close": MessageLookupByLibrary.simpleMessage("قريب"),
     "Clubs": MessageLookupByLibrary.simpleMessage("الأندية"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("قلب بارد"),
@@ -380,6 +382,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("طريقة الاتجاه"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("تحميل .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage("تحميل وتثبيت"),
+    "Download_complete": MessageLookupByLibrary.simpleMessage("اكتمل التنزيل"),
+    "Download_failed": MessageLookupByLibrary.simpleMessage("فشل التنزيل"),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "جارٍ تنزيل التحديث...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "اسحب الحقل أو استخدم مفاتيح الأسهم لتحريك الحقل",
     ),
@@ -608,6 +616,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("ألمانية"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("غبيلي"),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("حب البنات"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "التصفية الموسمية العالمية",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "قم بتطبيق المرشحات الموسمية على جميع الفصول/السنوات",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("جيد"),
     "Gore": MessageLookupByLibrary.simpleMessage("جور"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("جورميه"),
@@ -631,6 +645,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("هنتاي"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("التوقف"),
     "Hide": MessageLookupByLibrary.simpleMessage("يخفي"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "إخفاء نقاط الأنمي/المانجا",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "يخفي النتائج بشكل افتراضي. اضغط على أيقونة العين على أي بطاقة للكشف عن النتيجة.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("عالي"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage("هاي_ستيكس_سم"),
     "Historical": MessageLookupByLibrary.simpleMessage("تاريخي"),
@@ -677,6 +697,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("إندونيسي"),
     "Informative": MessageLookupByLibrary.simpleMessage("غنيا بالمعلومات"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "جارٍ تثبيت التحديث...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("فائدة"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("كومة الفائدة"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -831,6 +854,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("سلسلة مانغا"),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("إحصائيات المانجا"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("مانجكا"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("التثبيت اليدوي"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("الفنون العسكرية"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("تحفة"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1532,6 +1556,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Unseen": MessageLookupByLibrary.simpleMessage("غير مرئي"),
     "Update": MessageLookupByLibrary.simpleMessage("تحديث"),
     "Update_available": MessageLookupByLibrary.simpleMessage("التحديث متاح"),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "سيؤدي هذا إلى تنزيل التحديث وتثبيته. يكمل؟",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "تم حفظ التحديث في",
+    ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "التحديثات والإعلانات",
     ),

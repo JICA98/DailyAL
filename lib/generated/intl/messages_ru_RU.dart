@@ -258,6 +258,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Очистить всю историю",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Очистить и перенести все уведомления",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Закрывать"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Клубы"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Хладнокровный"),
@@ -410,6 +414,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Как патрулировать"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("Скачать .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage(
+      "Скачать и установить",
+    ),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Загрузка завершена",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "Загрузка не удалась",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Загрузка обновления...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Перетащите поле или используйте клавиши со стрелками для перемещения поля.",
     ),
@@ -654,6 +670,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("Немецкий"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Гейбл"),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Девушки_Любовь"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Глобальный сезонный фильтр",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Применить сезонные фильтры ко всем сезонам/годам",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Хороший"),
     "Gore": MessageLookupByLibrary.simpleMessage("Гор"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("гурман"),
@@ -679,6 +701,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("хентай"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Разрыв"),
     "Hide": MessageLookupByLibrary.simpleMessage("Скрывать"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Скрыть оценку аниме/манги",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "По умолчанию скрывает результаты. Коснитесь значка глаза на любой карточке, чтобы узнать счет.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("Высокий"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -733,6 +761,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("индонезийский"),
     "Informative": MessageLookupByLibrary.simpleMessage("Информативный"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Установка обновления...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Интерес"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Стек интересов"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -895,6 +926,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("Манга Серия"),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("Статистика манги"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Мангака"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("Ручная установка"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Боевые искусства"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Шедевр"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1643,6 +1675,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Обновлять"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Доступно обновление",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Это позволит загрузить и установить обновление. Продолжать?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Обновление сохранено в",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Обновления и объявления",

@@ -1034,5 +1034,18 @@
     "Love_Status_Quo": "Love Status Quo",
     "Urban_Fantasy": "Urban Fantasy",
     "Villainess": "Villainess",
-    "Memoir": "Memoir"
+    "Memoir": "Memoir",
+    "Download_Install": "Unduh & Instal",
+    "Downloading_update": "Mengunduh pembaruan...",
+    "Download_complete": "Pengunduhan selesai",
+    "Installing_update": "Menginstal pembaruan...",
+    "Download_failed": "Pengunduhan gagal",
+    "Update_consent": "Ini akan mengunduh dan menginstal pembaruan. Melanjutkan?",
+    "Update_saved_to": "Pembaruan disimpan ke",
+    "Manual_Install": "Instalasi Manual",
+    "Global_Seasonal_Filter": "Filter Musiman Global",
+    "Global_Seasonal_Filter_Desc": "Terapkan filter musiman ke semua musim/tahun",
+    "Clear_and_reschedule_all_notifications": "Hapus dan jadwalkan ulang semua notifikasi",
+    "Hide_Score": "Sembunyikan Skor Anime/Manga",
+    "Hide_Score_Desc": "Menyembunyikan skor secara default. Ketuk ikon mata pada kartu mana saja untuk melihat skornya."
 }

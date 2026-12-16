@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 2026.2.5+107
+version: 2026.2.6+108
 
 environment:
   sdk: '>=3.2.6 <4.0.0'
@@ -83,10 +83,13 @@ dependencies:
   package_info_plus: ^9.0.0
   webviewtube: ^2.1.1
   graphview: ^1.2.0
+  open_filex: ^4.5.0
+  android_intent_plus: ^5.0.2
   flutter_displaymode: ^0.7.0
   add_2_calendar:
     git:
       url: https://github.com/JICA98/add_2_calendar.git
+  flutter_markdown: ^0.7.7+1
 
 dev_dependencies:
   flutter_test:
@@ -117,6 +120,7 @@ flutter:
     - assets/images/user_dal.png
     - assets/images/myanimelist-logo.jpg
     - assets/images/mal-icon.png
+    - assets/images/anilist.png 
     - assets/images/anime-icon.png
     - assets/images/general-icon.png
     - assets/images/anime-collage.jpg

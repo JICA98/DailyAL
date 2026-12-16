@@ -1034,5 +1034,18 @@
     "Love_Status_Quo": "Love Status Quo",
     "Urban_Fantasy": "Urban Fantasy",
     "Villainess": "Villainess",
-    "Memoir": "Memoir"
+    "Memoir": "Memoir",
+    "Download_Install": "T\u00e9l\u00e9charger et installer",
+    "Downloading_update": "T\u00e9l\u00e9chargement de la mise \u00e0 jour...",
+    "Download_complete": "T\u00e9l\u00e9chargement termin\u00e9",
+    "Installing_update": "Installation de la mise \u00e0 jour...",
+    "Download_failed": "Le t\u00e9l\u00e9chargement a \u00e9chou\u00e9",
+    "Update_consent": "Cela t\u00e9l\u00e9chargera et installera la mise \u00e0 jour. Continuer?",
+    "Update_saved_to": "Mise \u00e0 jour enregistr\u00e9e dans",
+    "Manual_Install": "Installation manuelle",
+    "Global_Seasonal_Filter": "Global Seasonal Filter",
+    "Global_Seasonal_Filter_Desc": "Appliquer des filtres saisonniers \u00e0 toutes les saisons/ann\u00e9es",
+    "Clear_and_reschedule_all_notifications": "Effacer et reprogrammer toutes les notifications",
+    "Hide_Score": "Masquer la partition Anime/Manga",
+    "Hide_Score_Desc": "Masque les scores par d\u00e9faut. Appuyez sur l'ic\u00f4ne en forme d'\u0153il sur n'importe quelle carte pour r\u00e9v\u00e9ler le score."
 }

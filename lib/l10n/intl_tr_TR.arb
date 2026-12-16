@@ -1032,5 +1032,18 @@
     "Love_Status_Quo": "Love Status Quo",
     "Urban_Fantasy": "Urban Fantasy",
     "Villainess": "Villainess",
-    "Memoir": "Memoir"
+    "Memoir": "Memoir",
+    "Download_Install": "\u0130ndir ve Y\u00fckle",
+    "Downloading_update": "G\u00fcncelleme indiriliyor...",
+    "Download_complete": "\u0130ndirme tamamland\u0131",
+    "Installing_update": "G\u00fcncelleme y\u00fckleniyor...",
+    "Download_failed": "\u0130ndirme ba\u015far\u0131s\u0131z oldu",
+    "Update_consent": "Bu, g\u00fcncellemeyi indirip y\u00fckleyecektir. Devam etmek?",
+    "Update_saved_to": "G\u00fcncelleme \u015furaya kaydedildi:",
+    "Manual_Install": "Manuel Kurulum",
+    "Global_Seasonal_Filter": "K\u00fcresel Mevsimsel Filtre",
+    "Global_Seasonal_Filter_Desc": "T\u00fcm mevsimlere/y\u0131llara mevsimsel filtreler uygulay\u0131n",
+    "Clear_and_reschedule_all_notifications": "T\u00fcm bildirimleri temizleyin ve yeniden planlay\u0131n",
+    "Hide_Score": "Anime/Manga Puan\u0131n\u0131 Gizle",
+    "Hide_Score_Desc": "Puanlar\u0131 varsay\u0131lan olarak gizler. Puan\u0131 ortaya \u00e7\u0131karmak i\u00e7in herhangi bir kart\u0131n \u00fczerindeki g\u00f6z simgesine dokunun."
 }

@@ -1,3 +1,4 @@
+import 'package:dailyanimelist/widgets/common/app_refresh_indicator.dart';
 import 'package:dailyanimelist/api/credmal.dart';
 import 'package:dailyanimelist/api/malclubs.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
@@ -89,7 +90,7 @@ class _ClubsPageState extends State<ClubsPage> {
     final isTablet = ResponsiveHelper.isTabletOrLarger(context);
 
     if (widget.hideAppBar || isTablet) {
-      return RefreshIndicator(
+      return AppRefreshIndicator(
         onRefresh: () async {
           getClubsInfo();
         },
@@ -99,7 +100,7 @@ class _ClubsPageState extends State<ClubsPage> {
 
     return NestedScrollView(
       headerSliverBuilder: (_, __) => [_buildAppBar()],
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async {
           getClubsInfo();
         },

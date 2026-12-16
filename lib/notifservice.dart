@@ -1,7 +1,10 @@
+import 'package:dailyanimelist/util/episode_alert_planner.dart';
+import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
+import 'package:dailyanimelist/api/anilist/anilist_schedule.dart';
 import 'package:dailyanimelist/api/dalapi.dart';
 import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -136,10 +139,30 @@ class NotificationService {
     }
   }
 
-  void scheduledNotifcation() async {
-    var validMyListStatus = ["watching", "plan_to_watch"];
+  /// Alert runs share [_pendingAlertIds] and the scheduled alert slots, so
+  /// they run one after another instead of overlapping.
+  Future<void> _alertRuns = Future.value();
+
+  /// A rebuild that is queued but has not started yet. Quick repeated
+  /// settings changes join it instead of queueing more rebuilds.
+  Future<void>? _queuedRebuild;
+
+  Future<void> _serialized(Future<void> Function() job) {
+    final run = _alertRuns.then((_) => job()).catchError((Object e) {
+      logDal(e);
+    });
+    _alertRuns = run;
+    return run;
+  }
+
+  /// Plans episode alerts once a day, or now with [force].
+  Future<void> scheduledNotifcation({bool force = false}) =>
+      _serialized(() => _scheduleEpisodeAlerts(force: force));
+
+  Future<void> _scheduleEpisodeAlerts({bool force = false}) async {
     var nowDate = DateTime.now();
-    if (user.pref.notifPref.daySubscribed != null) {
+    await _clearLegacyRepeatingAlerts();
+    if (!force && user.pref.notifPref.daySubscribed != null) {
       if (nowDate.difference(user.pref.notifPref.daySubscribed!).inDays < 1) {
         return;
       }
@@ -153,7 +176,8 @@ class NotificationService {
             "my_list_status",
             "broadcast",
             "status",
-            'alternative_titles'
+            'alternative_titles',
+            'num_episodes'
           ],
           sortType: SortType.AnimeScore,
           fromCache: true,
@@ -170,31 +194,39 @@ class NotificationService {
     if (seasonResult?.data == null) return;
     scheduleData ??= {};
 
-    for (var baseNode in seasonResult!.data!) {
-      var node = baseNode.content;
-      node!.title = getNodeTitle(node);
-      if (node.myListStatus is MyAnimeListStatus) {
-        var myListStatus = node?.myListStatus as MyAnimeListStatus;
-        if (myListStatus?.status == null) {
+    try {
+      _pendingAlertIds = await _loadPendingAlertIds();
+      final aniList = await fetchAniListSchedule([
+        for (final baseNode in seasonResult!.data!)
+          if (baseNode.content?.id != null &&
+              wantsEpisodeAlerts(
+                (baseNode.content!.myListStatus is MyAnimeListStatus
+                        ? baseNode.content!.myListStatus as MyAnimeListStatus
+                        : null)
+                    ?.status,
+                onWatching: user.pref.notifPref.onWatchingListUpdated,
+                onPlanToWatch: user.pref.notifPref.onPTWGoesToWatching,
+              ))
+            baseNode.content!.id!,
+      ]);
+      for (var baseNode in seasonResult.data!) {
+        var node = baseNode.content;
+        node!.title = getNodeTitle(node);
+        final listStatus =
+            node.myListStatus is MyAnimeListStatus ? node.myListStatus : null;
+        final status = (listStatus as MyAnimeListStatus?)?.status;
+        if (!wantsEpisodeAlerts(
+          status,
+          onWatching: user.pref.notifPref.onWatchingListUpdated,
+          onPlanToWatch: user.pref.notifPref.onPTWGoesToWatching,
+        )) {
+          if (node.id != null) await _cancelAlertsFor(node.id!);
           continue;
-        }
-        if (!validMyListStatus.contains(myListStatus.status)) {
-          continue;
-        }
-        if (myListStatus.status!.equals("watching")) {
-          if (!user.pref.notifPref.onWatchingListUpdated) {
-            continue;
-          }
         }
 
-        if (myListStatus.status!.equals("plan_to_watch")) {
-          if (!user.pref.notifPref.onPTWGoesToWatching) {
-            continue;
-          }
-        }
         String body;
         NotificationChannel channel;
-        if (myListStatus.status!.equals("watching")) {
+        if (status!.equals("watching")) {
           body = S.current.Notif_Update_watchList;
           channel = NotificationChannel.watching();
         } else {
@@ -202,46 +234,167 @@ class NotificationService {
           channel = NotificationChannel.planToWatch();
         }
 
-        if (scheduleData.containsKey(node.id)) {
-          _scheduleUsingLiveChart(
-            scheduleData[node.id]!,
-            myListStatus,
-            node,
-            nowDate,
-            body,
-            channel,
+        final listed = aniList[node.id];
+        if (listed != null) {
+          await _scheduleAlerts(
+            nextEpisode: listed.first.episode,
+            nextAirDate: listed.first.date,
+            known: listed,
+            node: node,
+            nowDate: nowDate,
+            body: body,
+            channel: channel,
+          );
+        } else if (scheduleData.containsKey(node.id)) {
+          final liveChart = scheduleData[node.id]!;
+          await _scheduleAlerts(
+            nextEpisode: liveChart.episode ?? 1,
+            nextAirDate: DateTime.fromMillisecondsSinceEpoch(
+                liveChart.timestamp! * 1000),
+            node: node,
+            nowDate: nowDate,
+            body: body,
+            channel: channel,
           );
         } else {
           logDal("No schedule data for ${node.title}");
+          if (scheduleData.isNotEmpty &&
+              (node.status?.equals('finished_airing') ?? false)) {
+            await _cancelAlertsFor(node.id!);
+          }
         }
       }
+    } finally {
+      _pendingAlertIds = null;
     }
 
     user.pref.notifPref.daySubscribed = nowDate;
     user.setIntance();
   }
 
-  void _scheduleUsingLiveChart(
-    ScheduleData scheduleData,
-    MyAnimeListStatus myListStatus,
-    Node node,
-    DateTime nowDate,
-    String body,
-    NotificationChannel channel,
-  ) {
-    String title = "Ep: ${scheduleData.episode} of ${node.title} is out!";
+  /// Cancels every scheduled episode alert, forgets that alerts were planned
+  /// today and plans them again for the shows the settings still allow. Used
+  /// when the alert settings change, so the new choice applies right away
+  /// instead of at the next daily run.
+  Future<void> rebuildEpisodeAlerts() {
+    if (Platform.isLinux) return Future.value();
+    return _queuedRebuild ??= _serialized(() {
+      _queuedRebuild = null;
+      return _rebuildEpisodeAlerts();
+    });
+  }
 
-    var nextDate =
-        DateTime.fromMillisecondsSinceEpoch(scheduleData.timestamp! * 1000);
+  Future<void> _rebuildEpisodeAlerts() async {
+    final pending = await _loadPendingAlertIds();
+    for (final id in pending ?? <int>{}) {
+      try {
+        await flutterLocalNotificationsPlugin.cancel(id: id);
+      } catch (e) {
+        logDal(e);
+      }
+    }
+    user.pref.notifPref.daySubscribed = null;
+    await _scheduleEpisodeAlerts(force: true);
+  }
 
-    showNotification(
-      serviceId: 21,
-      title: title,
-      body: body,
-      node: node,
-      exactDate: nextDate,
-      channel: channel,
+  /// Cancels every notification this app scheduled, of any kind, and plans
+  /// the episode alerts again. Queued like the other alert runs, so a run
+  /// already in progress cannot schedule alerts after the clear.
+  Future<void> clearAndRescheduleAll() => _serialized(() async {
+        await flutterLocalNotificationsPlugin.cancelAll();
+        await _scheduleEpisodeAlerts(force: true);
+      });
+
+  Future<void> _scheduleAlerts({
+    required int nextEpisode,
+    required DateTime nextAirDate,
+    List<AiringEpisode> known = const [],
+    required Node node,
+    required DateTime nowDate,
+    required String body,
+    required NotificationChannel channel,
+  }) async {
+    final alerts = planEpisodeAlerts(
+      nextEpisode: nextEpisode,
+      nextAirDate: nextAirDate,
+      known: known,
+      now: nowDate,
+      totalEpisodes: node.numEpisodes,
+      horizon: Platform.isLinux ? 1 : _alertHorizon,
     );
+    for (final alert in alerts) {
+      showNotification(
+        serviceId: 21,
+        index: alert.index,
+        episode: alert.episode,
+        title: "Ep: ${alert.episode} of ${node.title} is out!",
+        body: body,
+        node: node,
+        exactDate: alert.date,
+        channel: channel,
+      );
+    }
+    await _cancelAlertSlots(
+      node.id!,
+      staleAlertSlots(alerts, horizon: _alertHorizon),
+    );
+  }
+
+  static const _alertHorizon = 4;
+
+  static int _notificationId(int serviceId, int nodeId, int index) =>
+      serviceId * 1000000 + nodeId * 10 + index;
+
+  /// Ids of the episode alerts that are scheduled right now. Null when they
+  /// could not be read; then every slot is cancelled without looking.
+  Set<int>? _pendingAlertIds;
+
+  Future<Set<int>?> _loadPendingAlertIds() async {
+    if (Platform.isLinux) return null;
+    try {
+      final pending =
+          await flutterLocalNotificationsPlugin.pendingNotificationRequests();
+      return {
+        for (final request in pending)
+          if (isEpisodeAlertId(request.id)) request.id,
+      };
+    } catch (e) {
+      logDal(e);
+      return null;
+    }
+  }
+
+  Future<void> _cancelAlertSlots(int nodeId, Iterable<int> slots) async {
+    if (Platform.isLinux) return;
+    for (final slot in slots) {
+      final id = _notificationId(21, nodeId, slot);
+      final pending = _pendingAlertIds;
+      if (pending != null && !pending.contains(id)) continue;
+      try {
+        await flutterLocalNotificationsPlugin.cancel(id: id);
+        pending?.remove(id);
+      } catch (e) {
+        logDal(e);
+      }
+    }
+  }
+
+  Future<void> _cancelAlertsFor(int nodeId) => _cancelAlertSlots(
+        nodeId,
+        List.generate(_alertHorizon, (i) => i),
+      );
+
+  Future<void> _clearLegacyRepeatingAlerts() async {
+    if (Platform.isLinux) return;
+    const key = 'episodeAlertsV2';
+    try {
+      if (await CacheManager.instance.getValue(key) != null) return;
+      await flutterLocalNotificationsPlugin.cancelAll();
+      await CacheManager.instance.setValue(key, '1');
+      user.pref.notifPref.daySubscribed = null;
+    } catch (e) {
+      logDal(e);
+    }
   }
 
   static final iconPath =
@@ -250,6 +403,7 @@ class NotificationService {
   void showNotification({
     int episode = 1,
     int serviceId = 21,
+    int index = 0,
     Node? node,
     String? title,
     String? body,
@@ -266,7 +420,7 @@ class NotificationService {
     }
 
     logDal(
-        "${serviceId * 100 + node!.id!} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
+        "${_notificationId(serviceId, node!.id!, index)} -> $title - $body - scheduled for ${exactDate ?? DateTime.now().add(addTime)}");
 
     String? imagePath;
     FilePathAndroidBitmap? largeIconBitmap;
@@ -305,7 +459,7 @@ class NotificationService {
         }
       } else {
         await flutterLocalNotificationsPlugin.zonedSchedule(
-          id: serviceId * 100 + node.id!,
+          id: _notificationId(serviceId, node.id!, index),
           title: _replaceTags(title) ??
               "DailyAnimeList - ${S.current.Episode_Reminder}",
           body: _replaceTags(body) ??
@@ -327,7 +481,6 @@ class NotificationService {
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           payload: jsonEncode(node.toJson()),
-          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
       }
     } catch (e) {
@@ -400,11 +553,12 @@ class NotificationService {
       final alamPerm = await Permission.scheduleExactAlarm.status;
       if (notifPerm == PermissionStatus.denied ||
           alamPerm == PermissionStatus.denied) {
-        bool allowed = await showConfirmationDialog(
-          alertTitle: S.current.ConfirmNotifPerm,
-          desc: S.current.ConfirmNotifPermDesc,
-          context: MyApp.navigatorKey.currentContext!,
-        );
+        bool allowed = (await showConfirmationDialog(
+              alertTitle: S.current.ConfirmNotifPerm,
+              desc: S.current.ConfirmNotifPermDesc,
+              context: MyApp.navigatorKey.currentContext!,
+            )) ??
+            false;
         if (allowed) {
           allowed = await _askNotifPermissionUsingLocal();
         } else {

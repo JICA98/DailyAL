@@ -211,7 +211,7 @@ Map<StatusType, String> mangaStatusMap = {
   StatusType.discontinued: "discontinued"
 };
 
-const Map<StatusType, String> jikanAnimeStatusMap = {
+const Map<StatusType, String> externalAnimeStatusMap = {
   StatusType.airing: "airing",
   StatusType.complete: "complete",
   StatusType.upcoming: "upcoming"
@@ -230,7 +230,7 @@ const Map<String, String> mangaStatusInverseMap = {
   'complete': 'finished',
 };
 
-const Map<StatusType, String> jikanMangaStatusMap = {
+const Map<StatusType, String> externalMangaStatusMap = {
   StatusType.publishing: "publishing",
   StatusType.complete: "complete",
   StatusType.upcoming: "upcoming"

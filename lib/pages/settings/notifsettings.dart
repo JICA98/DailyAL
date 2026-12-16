@@ -47,6 +47,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               onToggled: (value) {
                 user.pref.notifPref.onWatchingListUpdated = value;
                 user.setIntance();
+                NotificationService().rebuildEpisodeAlerts();
                 if (mounted) setState(() {});
               },
             ),
@@ -58,6 +59,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               onToggled: (value) {
                 user.pref.notifPref.onPTWGoesToWatching = value;
                 user.setIntance();
+                NotificationService().rebuildEpisodeAlerts();
                 if (mounted) setState(() {});
               },
             ),
@@ -83,6 +85,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               user.pref.notifPref.onWatchingListUpdated = true;
               await user.setIntance();
               await NotificationService().askForPermission();
+              NotificationService().rebuildEpisodeAlerts();
               if (mounted) setState(() {});
             },
           ),
@@ -103,6 +106,19 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 channel: NotificationChannel.watching(),
               );
               showToast(S.current.NotifScheduled);
+            },
+          ),
+          OptionTile(
+            iconData: Icons.clear_all,
+            text: S.current.Clear_and_reschedule_all_notifications,
+            onPressed: () async {
+              try {
+                await NotificationService().clearAndRescheduleAll();
+                showToast("Notifications cleared and rescheduled");
+              } catch (e) {
+                logDal(e);
+                showToast("Failed to handle notifications");
+              }
             },
           ),
           Padding(

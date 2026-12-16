@@ -1180,18 +1180,16 @@ class HtmlParsers {
   }) {
     try {
       text = unescape.convert(text);
-      int startIndex = 0;
-      startIndex = text.indexOf(startPattern ?? '');
-      if (startIndex != -1) {
-        int endIndex;
-        endIndex = text.indexOf(endPattern ?? '');
-        if (endIndex != -1) {
-          startIndex = startPattern != null
-              ? (startIndex + startPattern.length)
-              : startIndex;
-          return text.substring(startIndex, endIndex).trim();
-        }
+      var start = 0;
+      if (startPattern != null) {
+        final found = text.indexOf(startPattern);
+        if (found == -1) return null;
+        start = found + startPattern.length;
       }
+      final end =
+          endPattern == null ? text.length : text.indexOf(endPattern, start);
+      if (end == -1) return null;
+      return text.substring(start, end).trim();
     } catch (e) {
       logDal(e);
     }
@@ -1266,24 +1264,30 @@ class HtmlParsers {
 
   static parseLiveChartSchedule(Document? doc) {
     if (doc == null) return null;
-    final cards = doc.querySelectorAll('.anime-card') ?? [];
+    // LiveChart changed its markup; both layouts are read.
+    final cards =
+        doc.querySelectorAll('.lc-anime-details-card, .anime-card') ?? [];
     return cards
         .map((e) {
-          final countDownEle = e.querySelector('.episode-countdown time');
+          final countDownEle =
+              e.querySelector('.episode-countdown time, time[data-timestamp]');
           if (countDownEle != null) {
             final timestamp =
                 int.tryParse(countDownEle.attributes['data-timestamp'] ?? '');
-            final episode = _getBeforeInt(
-                e.querySelector('.release-schedule-info')?.text.trim() ?? '',
-                startPattern: 'EP',
-                endPattern: '·');
+            final info = e.querySelector('.release-schedule-info') ??
+                e.querySelector('.lc-anime-details-card__poster-overlays__release-state');
+            final episode = _getBeforeInt(info?.text.trim() ?? '',
+                startPattern: 'EP', endPattern: '·');
             if (timestamp != null && episode != null) {
               final relatedLinksMap = {};
-              e.querySelectorAll('.related-links a').forEach((rl) {
-                final className = rl.className;
+              e
+                  .querySelectorAll(
+                      '.related-links a, .lc-anime-details-card__footer__icon-group a')
+                  .forEach((rl) {
+                final name = rl.className.split(' ').first.replaceAll("-icon", '');
                 final href = rl.attributes['href'];
-                if (href != null) {
-                  relatedLinksMap[className.replaceAll("-icon", '')] = href;
+                if (href != null && name.isNotEmpty) {
+                  relatedLinksMap[name] = href;
                 }
               });
 
@@ -1321,6 +1325,55 @@ class HtmlParsers {
     }
   }
 
+  static Map<String, dynamic> parseUserFavorites(Document? doc) {
+    List<Map<String, dynamic>> section(String id, String kind) {
+      final items = doc?.querySelectorAll('#$id li.btn-fav') ?? [];
+      final result = <Map<String, dynamic>>[];
+      for (final item in items) {
+        final href = item.querySelector('a')?.attributes['href'] ?? '';
+        final malId = int.tryParse(
+            RegExp(r'/(?:anime|manga|character|people)/(\d+)')
+                    .firstMatch(href)
+                    ?.group(1) ??
+                '');
+        if (malId == null) continue;
+        final name = (item.querySelector('.title')?.text ??
+                item.attributes['title'] ??
+                '')
+            .trim();
+        final meta = item.querySelector('.users')?.text.trim();
+        final img = item.querySelector('img');
+        final picture = img?.attributes['data-src'] ?? img?.attributes['src'];
+        final entry = <String, dynamic>{
+          'mal_id': malId,
+          'url': href.startsWith('/') ? 'https://myanimelist.net$href' : href,
+          'images': picture == null || picture.contains('spacer.gif')
+              ? null
+              : {
+                  'jpg': {'image_url': picture}
+                },
+        };
+        if (kind == 'anime' || kind == 'manga') {
+          final parts = (meta ?? '').split('·').map((e) => e.trim()).toList();
+          entry['title'] = name;
+          entry['type'] = parts.first.isEmpty ? null : parts.first;
+          entry['start_year'] = parts.length > 1 ? int.tryParse(parts[1]) : null;
+        } else {
+          entry['name'] = name;
+        }
+        result.add(entry);
+      }
+      return result;
+    }
+
+    return {
+      'anime': section('anime_favorites', 'anime'),
+      'manga': section('manga_favorites', 'manga'),
+      'characters': section('character_favorites', 'character'),
+      'people': section('person_favorites', 'people'),
+    };
+  }
+
   static Map<String, dynamic> parseUserFriends(Document? p0) {
     final body = p0?.body;
     if (body != null) {
@@ -1342,10 +1395,10 @@ class HtmlParsers {
           final extras = (e['e'] as Element).querySelectorAll('.fn-grey2');
           final first = extras.tryAt();
           final second = extras.tryAt(1);
-          return FriendV4(
+          return ExternalFriend(
             friendsSince: second?.innerHtml.trim(),
             lastOnline: first?.innerHtml.trim(),
-            user: UserV4(
+            user: ExternalUser(
               username: username,
               images: Images(
                 jpg: ImageUrl(imageUrl: picture.large ?? picture.medium),

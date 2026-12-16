@@ -5,6 +5,7 @@ import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 
 class AllRankingWidget extends StatelessWidget {
@@ -157,7 +158,11 @@ Widget imageTextCard({
                 borderRadius: borderRadius,
                 child: Opacity(
                   opacity: .3,
-                  child: Image.network(imageUrl, fit: BoxFit.cover),
+                  child: Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    cacheWidth: decodeWidthFor(context, width: width),
+                  ),
                 ),
               ),
             ),

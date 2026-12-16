@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/malconnect.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/enums.dart';
@@ -65,7 +65,7 @@ class MalForum {
     String endPoint = getEndPoint(boardId, subBoardId,
         useDalEndPoint: useDalEndPoint, fromHtml: fromHtml);
     String url = "", nextUrl = "";
-    String? custom = JikanHelper.filterUrlBuilder(filters, category: "forum");
+    String? custom = ExternalApi.filterUrlBuilder(filters, category: "forum");
     if (fromHtml) {
       url = "${endPoint}forum/?";
       if (boardId != null) {

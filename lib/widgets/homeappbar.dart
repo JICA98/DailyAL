@@ -2,6 +2,7 @@ import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/pages/settings_page.dart';
 
 import 'package:dailyanimelist/user/user.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/home/bookmarks_widget.dart';
 import 'package:dailyanimelist/widgets/home/anime_calendar.dart';
@@ -38,17 +39,25 @@ class _AppBarHomeState extends State<AppBarHome> {
   static const horizPadding = 20.0;
   static const iconSize = 20.0;
   UserProf? userProf;
+  late final VoidCallback _userListener;
 
   @override
   void initState() {
     super.initState();
     if (user.status == AuthStatus.AUTHENTICATED) getUserProfile();
-    user.addListener(() {
+    _userListener = () {
       if (user.status == AuthStatus.AUTHENTICATED) {
         _refreshFuture();
         getUserProfile();
       }
-    });
+    };
+    user.addListener(_userListener);
+  }
+
+  @override
+  void dispose() {
+    user.removeListener(_userListener);
+    super.dispose();
   }
 
   getUserProfile() async {
@@ -71,7 +80,7 @@ class _AppBarHomeState extends State<AppBarHome> {
                 height: 35,
                 width: 35,
                 child: CircleAvatar(
-                  backgroundImage: AssetImage('assets/images/dal-black-bg.png'),
+                  backgroundImage: appLogoImage,
                   radius: 48.0,
                 ),
               ),

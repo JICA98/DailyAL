@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/screens/featurescreen.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/widgets/common/image_preview.dart';
@@ -58,6 +59,7 @@ class HomePageNewsWidget extends StatelessWidget {
                                     opacity: .1,
                                     child: CachedNetworkImage(
                                         fit: BoxFit.cover,
+                                        memCacheWidth: decorativeDecodeWidth,
                                         imageUrl:
                                             node.mainPicture!.large ?? ''),
                                   ),

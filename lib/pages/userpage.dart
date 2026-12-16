@@ -1,8 +1,9 @@
 import 'dart:convert';
 
+import 'package:dailyanimelist/api/anilist/anilist_service.dart';
 import 'package:dailyanimelist/api/auth/auth.dart';
 import 'package:dailyanimelist/api/credmal.dart';
-import 'package:dailyanimelist/api/jikahelper.dart';
+import 'package:dailyanimelist/api/external_api.dart';
 import 'package:dailyanimelist/api/maluser.dart';
 import 'package:dailyanimelist/cache/cachemanager.dart';
 import 'package:dailyanimelist/constant.dart';
@@ -11,83 +12,86 @@ import 'package:dailyanimelist/generated/l10n.dart';
 import 'package:dailyanimelist/main.dart';
 import 'package:dailyanimelist/screens/contentdetailedscreen.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
-import 'package:dailyanimelist/screens/plainscreen.dart';
-import 'package:dailyanimelist/screens/user_profile.dart';
 import 'package:dailyanimelist/user/user.dart';
 import 'package:dailyanimelist/util/streamutils.dart';
-import 'package:dailyanimelist/widgets/avatarwidget.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
-import 'package:dailyanimelist/widgets/home/bookmarks_widget.dart';
 import 'package:dailyanimelist/widgets/homeappbar.dart';
 import 'package:dailyanimelist/widgets/listsortfilter.dart';
 import 'package:dailyanimelist/widgets/loading/expandedwidget.dart';
 import 'package:dailyanimelist/widgets/slivers.dart';
 import 'package:dailyanimelist/widgets/togglebutton.dart';
 import 'package:dailyanimelist/widgets/user/contentbuilder.dart';
+import 'package:dailyanimelist/widgets/user/contenteditwidget.dart';
 import 'package:dailyanimelist/widgets/user/signinpage.dart';
 import 'package:dailyanimelist/widgets/user/userchart.dart';
+import 'package:dailyanimelist/user/userlistcache.dart';
 import 'package:dal_commons/dal_commons.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 class _UserPagePref {
   int? tabIndex;
   String? category;
+  String? activeListSource; // 'mal' or 'anilist'
 
   _UserPagePref({
     this.tabIndex,
     this.category,
+    this.activeListSource,
   });
 
   _UserPagePref.fromJson(Map<String, dynamic> json)
       : tabIndex = json['tabIndex'],
-        category = json['category'];
+        category = json['category'],
+        activeListSource = json['activeListSource'];
 
   Map<String, dynamic> toJson() => {
         'tabIndex': tabIndex,
         'category': category,
+        'activeListSource': activeListSource,
       };
 }
 
 List<int?> userStatusData(
   String category,
-  UserProfileV4? jikanUser,
+  ExternalUserProfile? externalUser,
   UserProf? userProf, [
   bool isSelf = true,
 ]) =>
     isSelf
         ? [
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.reading
+                ? externalUser?.statistics?.manga?.reading
                 : userProf?.animeStatistics?.numItemsWatching?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.completed
+                ? externalUser?.statistics?.manga?.completed
                 : userProf?.animeStatistics?.numItemsCompleted?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.onHold
+                ? externalUser?.statistics?.manga?.onHold
                 : userProf?.animeStatistics?.numItemsOnHold?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.dropped
+                ? externalUser?.statistics?.manga?.dropped
                 : userProf?.animeStatistics?.numItemsDropped?.toInt(),
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.planToRead
+                ? externalUser?.statistics?.manga?.planToRead
                 : userProf?.animeStatistics?.numItemsPlanToWatch?.toInt(),
           ]
         : [
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.reading
-                : jikanUser?.statistics?.anime?.watching,
+                ? externalUser?.statistics?.manga?.reading
+                : externalUser?.statistics?.anime?.watching,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.completed
-                : jikanUser?.statistics?.anime?.completed,
+                ? externalUser?.statistics?.manga?.completed
+                : externalUser?.statistics?.anime?.completed,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.onHold
-                : jikanUser?.statistics?.anime?.onHold,
+                ? externalUser?.statistics?.manga?.onHold
+                : externalUser?.statistics?.anime?.onHold,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.dropped
-                : jikanUser?.statistics?.anime?.dropped,
+                ? externalUser?.statistics?.manga?.dropped
+                : externalUser?.statistics?.anime?.dropped,
             category.equals("manga")
-                ? jikanUser?.statistics?.manga?.planToRead
-                : jikanUser?.statistics?.anime?.planToWatch,
+                ? externalUser?.statistics?.manga?.planToRead
+                : externalUser?.statistics?.anime?.planToWatch,
           ];
 
 class HeaderButton extends StatelessWidget {
@@ -126,8 +130,7 @@ class ExpandedIconAndText extends StatelessWidget {
   final String title;
   final IconData iconData;
   final bool expand;
-  const ExpandedIconAndText(this.title, this.iconData, this.expand, {Key? key})
-      : super(key: key);
+  const ExpandedIconAndText(this.title, this.iconData, this.expand, {Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +182,11 @@ class UserPage extends StatefulWidget {
 }
 
 class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
-  _UserPagePref _userPagePref = _UserPagePref(tabIndex: 0, category: "anime");
+  _UserPagePref _userPagePref = _UserPagePref(
+    tabIndex: 0,
+    category: "anime",
+    activeListSource: null,
+  );
   bool hasOpened = false;
   bool listUpdated = false;
   UserProf? userProf;
@@ -190,7 +197,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   int socialIndex = 0;
   String username = "@me";
   Map<String, String> refreshKeyMap = {};
-  UserProfileV4? jikanUser;
+  ExternalUserProfile? externalUser;
   late AuthStatus previousStatus;
   Map<String, IconData> pageHeadersMap = {
     S.current.Collapse: Icons.keyboard_arrow_up,
@@ -203,10 +210,14 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   ScrollController? scrollController;
   ScrollController? pageController;
   String? refKey;
-  late StreamListener<Map<String, int?>> animeCountListener;
-  late StreamListener<Map<String, int?>> mangaCountListener;
+
+  // Unified count map with composite keys: "mal-anime", "anilist-anime", "mal-manga", "anilist-manga"
+  late StreamListener<Map<String, int?>> countListener;
 
   var pageSize = 300;
+
+  // Active account for list display (MAL or AniList)
+  ActiveAccount _activeListSource = ActiveAccount.mal;
 
   void setRefKey() {
     refKey = MalAuth.codeChallenge(10);
@@ -228,8 +239,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     if (username.equals("@me")) {
       pageHeadersMap[S.current.WeeklyAnime] = Icons.weekend;
     }
-    scrollController = ScrollController(
-        initialScrollOffset: hasExpanded ? 0.0 : pageHeaderSize);
+    scrollController = ScrollController(initialScrollOffset: hasExpanded ? 0.0 : pageHeaderSize);
     pageController = ScrollController();
     if (widget.initialStatus != null) {
       if (allListHeaders.contains(widget.initialStatus)) {
@@ -241,19 +251,28 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     previousStatus = user.status;
     startOpeningAnimation();
     Future.delayed(Duration.zero).then((value) {
-      user.addListener(() {
-        if (mounted) setState(() {});
-        if (user.status != previousStatus &&
-            user.status == AuthStatus.AUTHENTICATED) {
-          getUserData();
-        }
-      });
+      if (mounted) user.addListener(_userListener);
     });
-    if (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED)
-      getUserData();
+    if (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED) getUserData();
 
     _initCountMap();
     _initRefreshMap();
+
+    // Restore active list source from cache
+    _userPrefFromCache.then((_) {
+      if (_userPagePref.activeListSource != null) {
+        final savedSource = _userPagePref.activeListSource;
+        if (savedSource == 'anilist' && user.isAniListConnected) {
+          setState(() {
+            _activeListSource = ActiveAccount.anilist;
+          });
+        } else {
+          setState(() {
+            _activeListSource = ActiveAccount.mal;
+          });
+        }
+      }
+    });
   }
 
   String get category => _userPagePref.category ?? 'anime';
@@ -281,15 +300,17 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   void _setTabController(int initalIndex) {
+    final previous = controller;
     controller = TabController(
         length: tabLength, vsync: this, initialIndex: initalIndex);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
   }
 
   Future<void> get _userPrefFromCache async {
-    _userPagePref = _UserPagePref.fromJson(jsonDecode(await CacheManager
-            .instance
-            .getValueForService('userBuilder', 'preference-$username') ??
-        '{}'));
+    _userPagePref = _UserPagePref.fromJson(
+        jsonDecode(await CacheManager.instance.getValueForService('userBuilder', 'preference-$username') ?? '{}'));
 
     int _tabIndex = _userPagePref.tabIndex ?? 0;
     String _category = _userPagePref.category ?? 'anime';
@@ -299,19 +320,18 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
       if (pref.defaultTabSelected.notEquals('none')) {
         _category = pref.defaultTabSelected;
       }
-      if (pref.defaultAnimeTabSelected.notEquals('none') &&
-          _category.equals('anime')) {
-        _tabIndex = _allCategoryHeaders(_category)
-            .indexOf(pref.defaultAnimeTabSelected);
-      } else if (pref.defaultMangaTabSelected.notEquals('none') &&
-          _category.equals('manga')) {
-        _tabIndex = _allCategoryHeaders(_category)
-            .indexOf(pref.defaultMangaTabSelected);
+      if (pref.defaultAnimeTabSelected.notEquals('none') && _category.equals('anime')) {
+        _tabIndex = _allCategoryHeaders(_category).indexOf(pref.defaultAnimeTabSelected);
+      } else if (pref.defaultMangaTabSelected.notEquals('none') && _category.equals('manga')) {
+        _tabIndex = _allCategoryHeaders(_category).indexOf(pref.defaultMangaTabSelected);
       }
     }
 
     _userPagePref = _UserPagePref(
-        tabIndex: _tabIndex == -1 ? 0 : _tabIndex, category: _category);
+      tabIndex: _tabIndex == -1 ? 0 : _tabIndex,
+      category: _category,
+      activeListSource: _userPagePref.activeListSource,
+    );
   }
 
   void _setTabIndexInCache(int index) {
@@ -320,37 +340,49 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   void _updateUserPrefCache() {
-    CacheManager.instance.setValueForService(
-        'userBuilder', 'preference-$username', jsonEncode(_userPagePref));
+    CacheManager.instance.setValueForService('userBuilder', 'preference-$username', jsonEncode(_userPagePref));
   }
 
   void _initCountMap() {
-    animeCountListener = StreamListener(_setCountMap(allAnimeStatusMap));
-    mangaCountListener = StreamListener(_setCountMap(allMangaStatusMap));
+    // Initialize unified count map with composite keys
+    final initialMap = <String, int?>{};
+
+    // Add entries for all combinations: mal-anime, mal-manga, anilist-anime, anilist-manga
+    for (final account in ['mal', 'anilist']) {
+      for (final cat in ['anime', 'manga']) {
+        final statusMap = cat == 'anime' ? allAnimeStatusMap : allMangaStatusMap;
+        for (final status in statusMap.keys) {
+          initialMap['$account-$cat-$status'] = 0;
+        }
+      }
+    }
+
+    countListener = StreamListener(initialMap);
   }
 
   void _resetCountMap() {
-    animeCountListener.update(_setCountMap(allAnimeStatusMap));
-    mangaCountListener.update(_setCountMap(allMangaStatusMap));
-  }
+    // Reset counts for current account and category
+    final currentMap = countListener.currentValue ?? {};
+    final prefix = '${_activeListSource.name}-$category-';
 
-  Map<String, int> _setCountMap(Map<String, String> map) {
-    return Map.fromEntries(map.keys.map((e) => MapEntry(e, 0)));
+    final statusMap = category == 'anime' ? allAnimeStatusMap : allMangaStatusMap;
+    for (final status in statusMap.keys) {
+      currentMap['$prefix$status'] = 0;
+    }
+
+    countListener.update(currentMap);
   }
 
   _initRefreshMap() {
     contentTypes.forEach((type) {
-      ([
-        "all",
-        ...(type.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys
-      ]).forEach((status) {
+      (["all", ...(type.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys]).forEach((status) {
         refreshKeyMap['$status'] = MalAuth().getRandomString(26);
       });
     });
   }
 
   void getUserData() async {
-    getUserProfile(refreshJikanFutures: true, fromCache: false);
+    getUserProfile(refreshExternalFutures: true, fromCache: false);
   }
 
   startOpeningAnimation() {
@@ -364,24 +396,22 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   getUserProfile(
-      {bool fromCache = true, bool refreshJikanFutures = false}) async {
+      {bool fromCache = true, bool refreshExternalFutures = false}) async {
     if (!fromCache & mounted) {
       setState(() {
         userProf = null;
-        jikanUser = null;
+        externalUser = null;
       });
     }
     try {
       String _username = username;
       if (username.equals("@me")) {
         userProf = await MalUser.getUserInfo(
-            fields: ["anime_statistics", "manga_statistics"],
-            username: username,
-            fromCache: fromCache);
+            fields: ["anime_statistics", "manga_statistics"], username: username, fromCache: fromCache);
         _username = userProf!.name!;
         if (mounted) setState(() {});
       }
-      jikanUser = ((await JikanHelper.getUserInfo(
+      externalUser = ((await ExternalApi.getUserInfo(
               username: _username, fromCache: fromCache))
           .data);
       if (mounted) setState(() {});
@@ -413,28 +443,34 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
         pageIndex = index;
       });
     Future.delayed(const Duration(milliseconds: 300)).then((value) {
-      pageController?.animateTo(pageIndex * 160.0,
-          duration: const Duration(milliseconds: 100), curve: Curves.ease);
+      pageController?.animateTo(pageIndex * 160.0, duration: const Duration(milliseconds: 100), curve: Curves.ease);
     });
   }
 
   @override
   void didUpdateWidget(covariant UserPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.category != null &&
-        widget.category != null &&
-        widget.category!.notEquals(oldWidget.category)) {
+    if (oldWidget.category != null && widget.category != null && widget.category!.notEquals(oldWidget.category)) {
       changeCategory(widget.category!);
+    }
+  }
+
+  void _userListener() {
+    if (mounted) setState(() {});
+    if (user.status != previousStatus &&
+        user.status == AuthStatus.AUTHENTICATED) {
+      getUserData();
     }
   }
 
   @override
   void dispose() {
+    user.removeListener(_userListener);
     super.dispose();
     controller?.dispose();
     scrollController?.dispose();
-    animeCountListener.dispose();
-    mangaCountListener.dispose();
+    pageController?.dispose();
+    countListener.dispose();
   }
 
   @override
@@ -442,10 +478,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     return AnimatedOpacity(
       opacity: hasOpened ? 1 : 0,
       duration: Duration(milliseconds: 300),
-      child:
-          (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED)
-              ? userPaged()
-              : _notAuthPage(),
+      child: (username.notEquals("@me") || user.status == AuthStatus.AUTHENTICATED) ? userPaged() : _notAuthPage(),
     );
   }
 
@@ -467,16 +500,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   bool get isListPage => pageIndex == 1;
   bool get isSocialPage => pageIndex == 3;
   double get pageHeaderSize => isListPage ? 420 : 350;
-  List<String> get allListHeaders => [
-        "all",
-        ...(category.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys
-      ];
+  List<String> get allListHeaders => ["all", ...(category.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys];
 
   List<String> _allCategoryHeaders(String c) {
-    return [
-      "all",
-      ...(c.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys
-    ];
+    return ["all", ...(c.equals("anime") ? myAnimeStatusMap : myMangaStatusMap).keys];
   }
 
   List<String> displayHeaders(List<int?> data) => [
@@ -491,10 +518,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   String get currRefKey => allListHeaders[controller!.index];
 
   String get actualUsername =>
-      jikanUser?.username ?? userProf?.name ?? username;
+      externalUser?.username ?? userProf?.name ?? username;
 
-  int? get userId => userProf?.id ?? jikanUser?.malId;
-  bool get callJikanApi => actualUsername.notEquals('@me');
+  int? get userId => userProf?.id ?? externalUser?.malId;
+  bool get callExternalApi => actualUsername.notEquals('@me');
 
   Widget userPaged() {
     if (!widget.isSelf) {
@@ -504,8 +531,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     }
     return NestedScrollView(
       key: PageStorageKey('${widget.username}'),
-      headerSliverBuilder: (context, innerBoxIsScrolled) =>
-          [_appBar(innerBoxIsScrolled)],
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [_appBar(innerBoxIsScrolled)],
       body: _tabBarView(),
     );
   }
@@ -526,25 +552,35 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   NestedScrollView _otherUserView() {
     return NestedScrollView(
       controller: widget.controller,
-      headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) =>
-          [SliverWrapper(animeBodyHeader())],
+      headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) => [SliverWrapper(animeBodyHeader())],
       body: _tabBarView(),
     );
   }
 
+  /// Desktop adds a Scrollbar to every list, which asserts when the parent's
+  /// controller is shared with the tab lists; touch keeps the original wiring.
+  bool get _isDesktop => const {
+        TargetPlatform.linux,
+        TargetPlatform.windows,
+        TargetPlatform.macOS,
+      }.contains(defaultTargetPlatform);
+
   TabBarView _tabBarView() {
+    // Use a key that includes the active list source to force rebuild when switching accounts
     return TabBarView(
+      key: ValueKey('${_activeListSource.name}-$category'),
       controller: controller,
       children: allListHeaders
           .map(
             (e) => UserContentBuilder(
-              key: PageStorageKey('$category-$e-${username}'),
+              // Use different keys for MAL and AniList to prevent cache sharing
+              key: PageStorageKey('${_activeListSource.name}-$category-$e-${username}'),
               category: category,
               username: username,
               refreshKey: refreshKeyMap[e],
               listPadding:
                   widget.isSelf ? null : const EdgeInsets.only(top: 60.0),
-              controller: widget.controller,
+              controller: _isDesktop ? null : widget.controller,
               customFuture: (input) => _getContentListFuture(input, e),
               countChange: (count) async => _updateChange(e, count),
             ),
@@ -556,8 +592,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   void _updateChange(String e, int count) {
     try {
       final userContentCountMap = _listener.currentValue;
-      if (userContentCountMap != null && userContentCountMap.containsKey(e)) {
-        userContentCountMap[e] = count;
+      if (userContentCountMap != null) {
+        // Use composite key: account-category-status
+        final key = '${_activeListSource.name}-$category-$e';
+        userContentCountMap[key] = count;
         _listener.update(userContentCountMap);
       }
     } catch (e) {
@@ -572,44 +610,58 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     final status = "all".equals(e) ? null : e;
     final sortFilterDisplay = input.sortFilterDisplay;
     Future<SearchResult> future;
-    bool _canBeFetchedFromAPI =
-        canBeFetchedFromAPI(category, sortFilterDisplay);
-    if (_canBeFetchedFromAPI) {
-      logDal('Using mal api');
-      future = MalUser.getMyContentList(
-        limit: pageSize,
-        fromCache: input.fromCache,
+
+    // Check if we should use AniList API
+    if (_shouldUseAniList()) {
+      logDal('Using AniList API');
+      final page = (input.offset ~/ pageSize) + 1;
+      future = AniListService.getUserMediaList(
         category: category,
-        sortType: input.sortFilterDisplay.sort.value,
-        offset: input.offset,
-        username: widget.username,
         status: status,
-        fields: [],
+        limit: pageSize,
+        page: page,
+        sort: sortFilterDisplay.sort.value,
       );
     } else {
-      logDal('using whole pagination output');
-      final orderMap = category.equals('anime')
-          ? animeListDefaultOrderMap
-          : mangaListDefaultOrderMap;
-      var orderMapContains = orderMap.containsKey(sortFilterDisplay.sort.value);
-      List<String> fieldList = getFieldsFromSortFilter(
-          orderMapContains, sortFilterDisplay, category);
-      bool fromCache = shouldGetFromCacheBasedOnPrevInput(input);
-      future = MalUser.getAllUserList(
-        widget.username,
-        category,
-        status: status,
-        sortType: orderMapContains ? sortFilterDisplay.sort.value : null,
-        fromCache: fromCache,
-        fields: fieldList.isEmpty ? null : fieldList.join(','),
-      );
+      // Use MAL API (existing logic)
+      bool _canBeFetchedFromAPI = canBeFetchedFromAPI(category, sortFilterDisplay);
+      if (_canBeFetchedFromAPI) {
+        logDal('Using mal api');
+        future = MalUser.getMyContentList(
+          limit: pageSize,
+          fromCache: input.fromCache,
+          category: category,
+          sortType: input.sortFilterDisplay.sort.value,
+          offset: input.offset,
+          username: widget.username,
+          status: status,
+          fields: [],
+        );
+      } else {
+        logDal('using whole pagination output');
+        final orderMap = category.equals('anime') ? animeListDefaultOrderMap : mangaListDefaultOrderMap;
+        var orderMapContains = orderMap.containsKey(sortFilterDisplay.sort.value);
+        List<String> fieldList = getFieldsFromSortFilter(orderMapContains, sortFilterDisplay, category);
+        bool fromCache = shouldGetFromCacheBasedOnPrevInput(input);
+        future = MalUser.getAllUserList(
+          widget.username,
+          category,
+          status: status,
+          sortType: orderMapContains ? sortFilterDisplay.sort.value : null,
+          fromCache: fromCache,
+          fields: fieldList.isEmpty ? null : fieldList.join(','),
+        );
+      }
     }
+
     final contentResult = await future;
     var list = contentResult.data ?? [];
+    if (widget.isSelf && !_shouldUseAniList()) {
+      UserListCache.updateCache(list, category);
+    }
     bool isSorted = false;
     final _isAnime = category.equals('anime');
-    final orderMap =
-        _isAnime ? animeListDefaultOrderMap : mangaListDefaultOrderMap;
+    final orderMap = _isAnime ? animeListDefaultOrderMap : mangaListDefaultOrderMap;
     var sortValue = sortFilterDisplay.sort.value;
     if (orderMap.containsKey(sortValue)) {
       isSorted = true;
@@ -623,36 +675,122 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     }
     return await getSortedFilteredData(
       list,
-      _canBeFetchedFromAPI,
+      _shouldUseAniList() ? true : canBeFetchedFromAPI(category, sortFilterDisplay),
       sortFilterDisplay,
       category,
       isSorted: isSorted,
     );
   }
 
-  StreamListener<Map<String, int?>> get _listener =>
-      category.equals('anime') ? animeCountListener : mangaCountListener;
+  bool _shouldUseAniList() {
+    return _activeListSource == ActiveAccount.anilist && user.isAniListConnected && widget.username.equals("@me");
+  }
+
+  bool get _showListSourceToggle {
+    return widget.username.equals("@me") && user.status == AuthStatus.AUTHENTICATED && user.isAniListConnected;
+  }
+
+  StreamListener<Map<String, int?>> get _listener => countListener;
 
   SliverAppBar _appBar(bool innerBoxIsScrolled) {
     return SliverAppBar(
       automaticallyImplyLeading: false,
       toolbarHeight: kToolbarHeight,
       forceElevated: innerBoxIsScrolled,
-      actions: <Widget>[SB.z],
+      actions: _showListSourceToggle
+          ? null // No actions when both accounts connected
+          : <Widget>[
+              // Show search icon when only one account
+              IconButton(
+                icon: Icon(Icons.search),
+                onPressed: () => navigateTo(
+                  context,
+                  GeneralSearchScreen(category: category),
+                ),
+              ),
+            ],
       pinned: true,
       floating: true,
       title: widget.isSelf
-          ? AppBarHome(titleWidget: _categoryChangeWidget())
+          ? (_showListSourceToggle
+              ? _buildTopBarWidget() // Direct widget without AppBarHome
+              : AppBarHome(titleWidget: _categoryChangeWidget()))
           : SB.z,
       titleSpacing: 0.0,
       bottom: animeBodyHeader(),
     );
   }
 
-  AnimeMangaChangeWidget _categoryChangeWidget() {
-    return AnimeMangaChangeWidget(
-      category: category,
-      onCategoryChange: (value) => changeCategory(value),
+  Widget _buildTopBarWidget() {
+    // Show MAL/AniList toggle and Anime/Manga toggle
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _listSourceToggle(),
+          _categoryChangeWidget(),
+        ],
+      ),
+    );
+  }
+
+  Widget _listSourceToggle() {
+    return SegmentedButton<ActiveAccount>(
+      segments: <ButtonSegment<ActiveAccount>>[
+        ButtonSegment<ActiveAccount>(
+          value: ActiveAccount.mal,
+          icon: Image.asset(
+            'assets/images/mal-icon.png',
+            width: 20,
+            height: 20,
+          ),
+        ),
+        ButtonSegment<ActiveAccount>(
+          value: ActiveAccount.anilist,
+          icon: Image.asset(
+            'assets/images/anilist.png',
+            width: 20,
+            height: 20,
+          ),
+        ),
+      ],
+      selected: {_activeListSource},
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onSelectionChanged: (Set<ActiveAccount> selection) {
+        if (mounted) {
+          setState(() {
+            _activeListSource = selection.first;
+          });
+          // Persist preference
+          user.pref.preferAniList = _activeListSource == ActiveAccount.anilist;
+          user.setIntance(updateAuth: false);
+          // Save to user page preference cache
+          _userPagePref.activeListSource = _activeListSource.name;
+          _updateUserPrefCache();
+          // Reset count map to clear old counts
+          _resetCountMap();
+          // Refresh all tabs
+          allListHeaders.forEach((status) {
+            refreshKeyMap[status] = MalAuth().getRandomString(26);
+          });
+        }
+      },
+    );
+  }
+
+  Widget _categoryChangeWidget() {
+    return ButtonSwitch(
+      isLeftSelected: category.equals('anime'),
+      leftText: 'Anime',
+      rightText: 'Manga',
+      onLeft: () => changeCategory('anime'),
+      onRight: () => changeCategory('manga'),
     );
   }
 
@@ -673,8 +811,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
       top: false,
       bottom: false,
       child: Builder(
-        builder: (_) =>
-            Padding(padding: EdgeInsets.only(top: bodySize), child: child),
+        builder: (_) => Padding(padding: EdgeInsets.only(top: bodySize), child: child),
       ),
     );
   }
@@ -701,8 +838,8 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 140,
                     width: 140,
                     showTitle: true,
-                    username: (userProf?.name ?? jikanUser?.username),
-                    gender: userProf?.gender ?? jikanUser?.gender,
+                    username: (userProf?.name ?? externalUser?.username),
+                    gender: userProf?.gender ?? externalUser?.gender,
                     data: _userStatusData,
                     category: category,
                     imageUrl: userimageUrl,
@@ -715,8 +852,8 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (jikanUser?.location != null &&
-                      jikanUser!.location!.isNotBlank)
+                  if (externalUser?.location != null &&
+                      externalUser!.location!.isNotBlank)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -728,9 +865,9 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                         Container(
                           constraints: BoxConstraints(maxWidth: 120),
                           child: ToolTipButton(
-                            message: "${jikanUser?.location ?? "?"}",
+                            message: "${externalUser?.location ?? "?"}",
                             padding: EdgeInsets.only(left: 5),
-                            child: title("${jikanUser?.location ?? "?"}",
+                            child: title("${externalUser?.location ?? "?"}",
                                 textOverflow: TextOverflow.ellipsis),
                           ),
                         ),
@@ -743,7 +880,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      title(jikanUser?.username ?? userProf?.name ?? username,
+                      title(externalUser?.username ?? userProf?.name ?? username,
                           opacity: 1, fontSize: 20),
                       if (actualUsername.isNotBlank &&
                           !actualUsername.equals("@me"))
@@ -778,12 +915,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                         overflow: TextOverflow.ellipsis,
                         text: TextSpan(
                             text: (category.equals("anime")
-                                    ? (jikanUser?.statistics?.anime?.meanScore
+                                    ? (externalUser?.statistics?.anime?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         userProf?.animeStatistics?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         "?")
-                                    : (jikanUser?.statistics?.manga?.meanScore
+                                    : (externalUser?.statistics?.manga?.meanScore
                                             ?.toStringAsFixed(2) ??
                                         "?")) +
                                 " ",
@@ -792,13 +929,13 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                               TextSpan(
                                 text: "(" +
                                     (category.equals("anime")
-                                        ? (jikanUser?.statistics?.anime
+                                        ? (externalUser?.statistics?.anime
                                                 ?.totalEntries
                                                 ?.toStringAsFixed(0) ??
                                             userProf?.animeStatistics?.numItems
                                                 ?.toStringAsFixed(0) ??
                                             "?")
-                                        : (jikanUser?.statistics?.manga
+                                        : (externalUser?.statistics?.manga
                                                 ?.totalEntries
                                                 ?.toStringAsFixed(0) ??
                                             "?")) +
@@ -813,12 +950,12 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 15,
                   ),
                   title((category.equals("anime")
-                          ? (jikanUser?.statistics?.anime?.daysWatched
+                          ? (externalUser?.statistics?.anime?.daysWatched
                                   ?.toStringAsFixed(2) ??
                               userProf?.animeStatistics?.numDaysWatched
                                   ?.toStringAsFixed(2) ??
                               "?")
-                          : (jikanUser?.statistics?.manga?.daysRead
+                          : (externalUser?.statistics?.manga?.daysRead
                                   ?.toStringAsFixed(2) ??
                               "?")) +
                       " Days"),
@@ -826,18 +963,18 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
                     height: 5,
                   ),
                   title(category.equals("anime")
-                      ? ((jikanUser?.statistics?.anime?.episodesWatched
+                      ? ((externalUser?.statistics?.anime?.episodesWatched
                                   ?.toString() ??
                               userProf?.animeStatistics?.numEpisodes
                                   ?.toStringAsFixed(0) ??
                               "0") +
                           " Eps")
-                      : ((jikanUser?.statistics?.manga?.chaptersRead
+                      : ((externalUser?.statistics?.manga?.chaptersRead
                                       ?.toString() ??
                                   "0") +
                               " Chps") +
                           " - " +
-                          (jikanUser?.statistics?.manga?.volumesRead
+                          (externalUser?.statistics?.manga?.volumesRead
                                   ?.toString() ??
                               "0") +
                           " Vols"),
@@ -866,10 +1003,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   List<int?> get _userStatusData =>
-      userStatusData(category, jikanUser, userProf, username.equals("@me"));
+      userStatusData(category, externalUser, userProf, username.equals("@me"));
 
   String? get userimageUrl =>
-      userProf?.picture ?? jikanUser?.images?.jpg?.imageUrl;
+      userProf?.picture ?? externalUser?.images?.jpg?.imageUrl;
 
   PreferredSizeWidget animeBodyHeader() {
     return PreferredSize(
@@ -880,18 +1017,19 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
           builder: (context, snapshot) {
             final userContentCountMap = snapshot.data;
             var statusData = _userStatusData;
-            statusData = [
-              statusData.reduce((a, b) => (a ?? 0) + (b ?? 0)),
-              ...statusData
-            ];
+            statusData = [statusData.reduce((a, b) => (a ?? 0) + (b ?? 0)), ...statusData];
             if (userContentCountMap != null) {
-              userContentCountMap.entries.indexed.forEach((entry) {
-                final index = entry.$1;
-                final value = entry.$2;
-                final count = value.value;
+              // Use composite keys to get counts for current account and category
+              final prefix = '${_activeListSource.name}-$category-';
+              final statusMap = category == 'anime' ? allAnimeStatusMap : allMangaStatusMap;
+
+              statusMap.keys.toList().asMap().forEach((index, status) {
+                final key = '$prefix$status';
+                final count = userContentCountMap[key];
                 if (count != null && count > 0 && count < 300) {
                   try {
-                    statusData[index] = count;
+                    // index + 1 because statusData[0] is the total
+                    statusData[index + 1] = count;
                   } catch (e) {
                     logDal(e);
                   }
@@ -946,29 +1084,10 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
   }
 
   scrollUp() {
-    scrollController?.animateTo(pageHeaderSize,
-        duration: const Duration(milliseconds: 400), curve: Curves.ease);
+    scrollController?.animateTo(pageHeaderSize, duration: const Duration(milliseconds: 400), curve: Curves.ease);
   }
 
   void jumpToContent({required ContentDetailedScreen page}) {
     navigateTo(context, page);
-  }
-}
-
-class AnimeMangaChangeWidget extends StatelessWidget {
-  final String category;
-  final ValueChanged<String> onCategoryChange;
-  const AnimeMangaChangeWidget(
-      {super.key, required this.category, required this.onCategoryChange});
-
-  @override
-  Widget build(BuildContext context) {
-    return ButtonSwitch(
-      isLeftSelected: category.equals('anime'),
-      leftText: 'Anime',
-      rightText: 'Manga',
-      onLeft: () => onCategoryChange('anime'),
-      onRight: () => onCategoryChange('manga'),
-    );
   }
 }

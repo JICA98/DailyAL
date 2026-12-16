@@ -262,6 +262,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Limpar todo o histórico",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Limpar e reprogramar todas as notificações",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Fechar"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Clubes"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Sem coração"),
@@ -422,6 +426,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Maneira de direção"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("Baixar .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage("Baixe e instale"),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Download concluído",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "Falha no download",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Baixando atualização...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Arraste o campo ou use as teclas de seta para movê-lo",
     ),
@@ -674,6 +688,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("German"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Ghibli."),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Girls_Love"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Filtro Sazonal Global",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Aplique filtros sazonais a todas as estações/anos",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Bom"),
     "Gore": MessageLookupByLibrary.simpleMessage("Gore"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("Gourmet"),
@@ -701,6 +721,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("Hentai"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Hiato"),
     "Hide": MessageLookupByLibrary.simpleMessage("Esconder"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Ocultar pontuação de anime/mangá",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Oculta pontuações por padrão. Toque no ícone do olho em qualquer carta para revelar a pontuação.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("High"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -751,6 +777,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("Indonesian"),
     "Informative": MessageLookupByLibrary.simpleMessage("Informativo"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Instalando atualização...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Interesse"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage(
       "Pilha de Interesse",
@@ -923,6 +952,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Estatísticas de mangá",
     ),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka."),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("Instalação manual"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Artes marciais"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Obra de arte"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1673,6 +1703,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Atualizar"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Atualização disponível",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Isso fará o download e instalará a atualização. Continuar?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Atualização salva em",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Atualizações e Anúncios",

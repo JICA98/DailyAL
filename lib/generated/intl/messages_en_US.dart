@@ -256,6 +256,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear": MessageLookupByLibrary.simpleMessage("Clear"),
     "Clear_All": MessageLookupByLibrary.simpleMessage("CLEAR ALL"),
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage("Clear all history"),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Clear and reschedule all notifications",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Close"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Clubs"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Cold hearted"),
@@ -398,6 +402,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Doujunshi"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("Download .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage(
+      "Download & Install",
+    ),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Download complete",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage("Download failed"),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Downloading update...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Drag the field or use arrow keys to move the field",
     ),
@@ -466,6 +480,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Erotica": MessageLookupByLibrary.simpleMessage("Erotica"),
     "Error_Adding_Event_To_Calendar": MessageLookupByLibrary.simpleMessage(
       "Error adding event to calendar",
+    ),
+    "Error_Loading_Content": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t load content",
     ),
     "Error_Saving_File": MessageLookupByLibrary.simpleMessage(
       "Error saving file!",
@@ -634,6 +651,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("German"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Ghibli"),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Girls_Love"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Global Seasonal Filter",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Apply seasonal filters to all seasons/years",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Good"),
     "Gore": MessageLookupByLibrary.simpleMessage("Gore"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("Gourmet"),
@@ -655,6 +678,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("Hentai"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Hiatus"),
     "Hide": MessageLookupByLibrary.simpleMessage("Hide"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Hide Anime/Manga Score",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Hides scores by default. Tap the eye icon on any card to reveal the score.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("High"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -701,6 +730,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("Indonesian"),
     "Informative": MessageLookupByLibrary.simpleMessage("Informative"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Installing update...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Interest"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Interest Stack"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -857,6 +889,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("Manga Series"),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("Manga Statistics"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("Manual Install"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Martial_Arts"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Masterpiece"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage("Maximum reached!"),
@@ -1552,6 +1585,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Update available",
     ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "This will download and install the update. Continue?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage("Update saved to"),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Updates & Announcements",
     ),

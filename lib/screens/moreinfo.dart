@@ -3,6 +3,7 @@ import 'package:dailyanimelist/api/malapi.dart';
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/enums.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
+import 'package:dailyanimelist/screens/characterscreen.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/screens/seasonal_screen.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
@@ -11,7 +12,16 @@ import 'package:flutter/material.dart';
 import 'package:dal_commons/dal_commons.dart';
 
 void onStudioTap(AnimeStudio e, BuildContext context) {
-  final animeStudio = Mal.animeStudios[e.id];
+  var filter = CustomFilters.animeStudiosFilter;
+  if (!Mal.animeStudios.containsKey(e.id) && e.id != null && e.name != null) {
+    if (!filter.apiValues!.contains(e.id)) {
+      filter.apiValues!.add(e.id);
+      filter.values!.add(e.name!);
+    }
+  }
+
+  final val = Mal.animeStudios[e.id] ?? e.name;
+
   gotoPage(
       context: context,
       newPage: GeneralSearchScreen(
@@ -20,8 +30,34 @@ void onStudioTap(AnimeStudio e, BuildContext context) {
         category: 'anime',
         filterOutputs: {
           CustomFilters.animeStudiosFilter.apiFieldName!:
-              CustomFilters.animeStudiosFilter
-                ..value = (animeStudio ?? e.name?.replaceAll(' ', '_'))
+              CustomFilters.animeStudiosFilter..value = val
+        },
+      ));
+}
+
+void onMagazineTap(dynamic magazine, BuildContext context) {
+  var filter = CustomFilters.mangaMagazinesFilter;
+  if (!Mal.mangaMagazines.containsKey(magazine.id) &&
+      magazine.id != null &&
+      magazine.name != null) {
+    if (!filter.apiValues!.contains(magazine.id)) {
+      filter.apiValues!.add(magazine.id);
+      filter.values!.add(magazine.name!);
+    }
+  }
+
+  // Use name for initial search value as per JikanHelper expectation
+  final val = Mal.mangaMagazines[magazine.id] ?? magazine.name;
+
+  gotoPage(
+      context: context,
+      newPage: GeneralSearchScreen(
+        autoFocus: false,
+        showBackButton: true,
+        category: 'manga',
+        filterOutputs: {
+          CustomFilters.mangaMagazinesFilter.apiFieldName!:
+              CustomFilters.mangaMagazinesFilter..value = val
         },
       ));
 }
@@ -41,6 +77,19 @@ void onMediaTypeTap(
           category: category,
           showBackButton: true,
         ));
+  }
+}
+
+void onAuthorTap(MangaAuthors author, BuildContext context) {
+  // Navigate to author/people profile screen
+  if (author.author?.id != null) {
+    gotoPage(
+      context: context,
+      newPage: CharacterScreen(
+        id: author.author!.id!,
+        charaCategory: 'people',
+      ),
+    );
   }
 }
 
@@ -257,15 +306,13 @@ class MoreInfoAnime extends StatelessWidget {
                       ?.capitalize() ??
                   "?"),
             ),
-          ] else
-            _field(
+          ] else if (category.equals('manga') &&
+              !nullOrEmpty(contentDetailed.serialization))
+            _fieldList<dynamic>(
               S.current.Serialization,
-              ((contentDetailed.serialization == null ||
-                      contentDetailed.serialization.length == 0)
-                  ? "?"
-                  : (contentDetailed.serialization?.map((e) => e.name)?.reduce(
-                          (value, element) => value + "," + element)) ??
-                      "?"),
+              contentDetailed.serialization,
+              (item) => onMagazineTap(item, context),
+              (item) => item.name ?? '?',
             ),
           if (!nullOrEmpty(contentDetailed.alternateTitles?.synonyms))
             _field(
@@ -291,7 +338,7 @@ class MoreInfoAnime extends StatelessWidget {
             _fieldList<MangaAuthors>(
               S.current.Studios,
               contentDetailed.authors,
-              (_) {},
+              (author) => onAuthorTap(author, context),
               (e) =>
                   (e.author?.firstName ?? "?") +
                   " " +

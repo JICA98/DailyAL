@@ -61,6 +61,12 @@ class _BoardWidgetState extends State<BoardWidget>
         vsync: this, duration: Duration(milliseconds: 450));
   }
 
+  @override
+  void dispose() {
+    buttonController.dispose();
+    super.dispose();
+  }
+
   expandWidget() {
     animateIcon();
     showCupertinoModalPopup(

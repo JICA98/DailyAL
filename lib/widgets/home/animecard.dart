@@ -14,12 +14,14 @@ import 'package:dailyanimelist/screens/contentdetailedscreen.dart';
 import 'package:dailyanimelist/screens/generalsearchscreen.dart';
 import 'package:dailyanimelist/theme/theme.dart';
 import 'package:dailyanimelist/user/hompagepref.dart';
+import 'package:dailyanimelist/util/image_decode.dart';
 import 'package:dailyanimelist/widgets/common/image_preview.dart';
 import 'package:dailyanimelist/widgets/custombutton.dart';
 import 'package:dailyanimelist/widgets/fadingeffect.dart';
 import 'package:dailyanimelist/widgets/home/nodebadge.dart';
 import 'package:dailyanimelist/widgets/user/contentlistwidget.dart';
 import 'package:dailyanimelist/widgets/user/stats_screen.dart';
+import 'package:dailyanimelist/user/userlistcache.dart';
 import 'package:dal_commons/commons.dart';
 import 'package:dal_commons/dal_commons.dart';
 import 'package:flutter/material.dart';
@@ -191,7 +193,8 @@ class AnimeGridCard extends StatelessWidget {
     double borderRadius,
     MyListStatus? myListStatus,
   ) {
-    final value = parentNsv ?? NodeStatusValue.fromStatus(node);
+    final value =
+        parentNsv ?? NodeStatusValue.fromStatus(node, category: category);
     return Align(
       alignment: AlignmentDirectional.bottomCenter,
       child: Row(
@@ -233,7 +236,7 @@ class AnimeGridCard extends StatelessWidget {
   AnimeCardBar _comfortableEdit(BuildContext context) {
     return AnimeCardBar(
       radius: borderRadius,
-      nsv: parentNsv ?? NodeStatusValue.fromStatus(node),
+      nsv: parentNsv ?? NodeStatusValue.fromStatus(node, category: category),
       node: node,
       showEdit: showEdit,
       smallHeight: smallHeight,
@@ -324,17 +327,31 @@ class AnimeGridCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius)),
         child: (node.mainPicture?.large != null ||
                 node.mainPicture?.medium != null)
-            ? CachedNetworkImage(
-                imageUrl:
-                    node.mainPicture?.large ?? node.mainPicture?.medium ?? '',
-                placeholder: (context, url) {
-                  if (!_comfortable) return loadingCenterColored;
-                  return cardLoading(
-                      radius: borderRadius, height: height, width: width);
+            ? LayoutBuilder(
+                builder: (context, constraints) {
+                  final decodeWidth = decodeWidthFor(
+                    context,
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                  );
+                  return CachedNetworkImage(
+                    imageUrl: node.mainPicture?.large ??
+                        node.mainPicture?.medium ??
+                        '',
+                    placeholder: (context, url) {
+                      if (!_comfortable) return loadingCenterColored;
+                      return cardLoading(
+                          radius: borderRadius, height: height, width: width);
+                    },
+                    errorWidget: (context, url, error) => loadingError(),
+                    // A custom imageBuilder gets the unresized provider, so
+                    // memCacheWidth would be ignored; resize it here.
+                    imageBuilder: (context, imageProvider) => loadedImage(
+                      ResizeImage.resizeIfNeeded(
+                          decodeWidth, null, imageProvider),
+                    ),
+                  );
                 },
-                errorWidget: (context, url, error) => loadingError(),
-                imageBuilder: (context, imageProvider) =>
-                    loadedImage(imageProvider),
               )
             : Container(
                 child: Center(
@@ -422,6 +439,35 @@ class AnimeGridCard extends StatelessWidget {
       final int? memberCount = content.numListUsers;
       final double? meanScore = content.mean;
       if (memberCount == null && meanScore == null) return SB.z;
+
+      if (user.pref.animeMangaPagePreferences.hideScore) {
+        return Positioned(
+          top: time != null ? 22 : 7,
+          left: 5,
+          child: _CompactScoreRevealWidget(
+            builder: (revealed) => Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.5),
+                borderRadius: BorderRadius.circular(borderRadius),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: Center(
+                  child: revealed
+                      ? Text(
+                          "${meanScore == null ? '' : meanScore.toStringAsFixed(2) + ' | '}${memberCount == null ? '' : userCountFormat.format(memberCount)}",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white, fontSize: 9),
+                        )
+                      : Icon(Icons.visibility_off_outlined,
+                          size: 11, color: Colors.white.withOpacity(0.7)),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
       return Positioned(
         top: time != null ? 22 : 7,
         left: 5,
@@ -524,7 +570,7 @@ class AnimeGridCard extends StatelessWidget {
     double? watchProgress;
     double? releaseProgress;
     final episodes = scheduleData?.episode;
-    if (node is AnimeDetailed) {
+    if (node is AnimeDetailed && myListStatus is MyAnimeListStatus) {
       final listStatus = myListStatus as MyAnimeListStatus?;
       final watched = listStatus?.numEpisodesWatched;
       int? numEpisodes = node.numEpisodes;
@@ -716,13 +762,22 @@ class NodeStatusValue {
 
   NodeStatusValue({required status, color = Colors.transparent});
 
-  NodeStatusValue.fromListStatus(myListStatus) {
+  NodeStatusValue.fromListStatus(myListStatus, {String? category, int? id}) {
     try {
-      setDynStatus(myListStatus.status);
+      dynamic dynStatus;
+      if (myListStatus != null) {
+        try {
+          dynStatus = myListStatus.status;
+        } catch (e) {}
+      }
+      if (dynStatus == null && category != null && id != null) {
+        dynStatus = UserListCache.getStatus(id, category);
+      }
+      setDynStatus(dynStatus);
     } catch (e) {}
   }
 
-  NodeStatusValue.fromStatus(dynamic node) {
+  NodeStatusValue.fromStatus(dynamic node, {String? category}) {
     dynamic dynStatus;
     if (node.myListStatus is MyAnimeListStatus) {
       dynStatus = node.myListStatus as MyAnimeListStatus;
@@ -731,6 +786,13 @@ class NodeStatusValue {
       dynStatus = node.myListStatus as MyMangaListStatus;
       dynStatus = dynStatus.status;
     }
+
+    if (dynStatus == null && category != null) {
+      try {
+        dynStatus = UserListCache.getStatus(node.id, category);
+      } catch (e) {}
+    }
+
     setDynStatus(dynStatus);
     // logDal(status);
   }
@@ -785,4 +847,35 @@ class NodeStatusValue {
 class PriorityBadge {
   String? status;
   Color? color;
+}
+
+/// Stateful reveal widget used on compact overlay score badge.
+class _CompactScoreRevealWidget extends StatefulWidget {
+  final Widget Function(bool revealed) builder;
+  const _CompactScoreRevealWidget({required this.builder});
+
+  @override
+  State<_CompactScoreRevealWidget> createState() =>
+      _CompactScoreRevealWidgetState();
+}
+
+class _CompactScoreRevealWidgetState
+    extends State<_CompactScoreRevealWidget> {
+  bool _revealed = false;
+
+  void _reveal() {
+    setState(() => _revealed = true);
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _revealed = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _reveal,
+      behavior: HitTestBehavior.opaque,
+      child: widget.builder(_revealed),
+    );
+  }
 }

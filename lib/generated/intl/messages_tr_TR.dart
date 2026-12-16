@@ -256,6 +256,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Tüm geçmişi temizle",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Tüm bildirimleri temizleyin ve yeniden planlayın",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Kapalı"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Kulüpler"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Soğuk kalpli"),
@@ -404,6 +408,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Devriye nasıl yapılır"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage(".ics\'i indirin"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage("İndir ve Yükle"),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "İndirme tamamlandı",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "İndirme başarısız oldu",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Güncelleme indiriliyor...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Alanı sürükleyin veya alanı taşımak için ok tuşlarını kullanın",
     ),
@@ -640,6 +654,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("Almanca"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("üçgen çatı"),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Girls_Love"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Küresel Mevsimsel Filtre",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Tüm mevsimlere/yıllara mevsimsel filtreler uygulayın",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("İyi"),
     "Gore": MessageLookupByLibrary.simpleMessage("Kan"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("Gurme"),
@@ -663,6 +683,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("hentai"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Boşluk"),
     "Hide": MessageLookupByLibrary.simpleMessage("Saklamak"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Anime/Manga Puanını Gizle",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Puanları varsayılan olarak gizler. Puanı ortaya çıkarmak için herhangi bir kartın üzerindeki göz simgesine dokunun.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("Yüksek"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -711,6 +737,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("Endonezya dili"),
     "Informative": MessageLookupByLibrary.simpleMessage("bilgilendirici"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Güncelleme yükleniyor...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Faiz"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Faiz Yığını"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -875,6 +904,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("Manga Serisi"),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("Manga İstatistikleri"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("Manuel Kurulum"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Dövüş sanatları"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Başyapıt"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1599,6 +1629,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Güncelleme"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Güncelleme uygun",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Bu, güncellemeyi indirip yükleyecektir. Devam etmek?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Güncelleme şuraya kaydedildi:",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Güncellemeler ve Duyurular",

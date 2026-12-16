@@ -270,6 +270,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Effacer tout l\'historique",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Effacer et reprogrammer toutes les notifications",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("proche"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Clubs"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Coeur froid"),
@@ -432,6 +436,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Façon de direction"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("Télécharger .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage(
+      "Télécharger et installer",
+    ),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Téléchargement terminé",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "Le téléchargement a échoué",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Téléchargement de la mise à jour...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Faites glisser le champ ou utilisez les touches fléchées pour déplacer le champ",
     ),
@@ -684,6 +700,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("German"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Ghibli"),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Les filles aiment"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Global Seasonal Filter",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Appliquer des filtres saisonniers à toutes les saisons/années",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Bien"),
     "Gore": MessageLookupByLibrary.simpleMessage("Sang"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("Gourmet"),
@@ -709,6 +731,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("Hentai"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Hiatus"),
     "Hide": MessageLookupByLibrary.simpleMessage("Cacher"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Masquer la partition Anime/Manga",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Masque les scores par défaut. Appuyez sur l\'icône en forme d\'œil sur n\'importe quelle carte pour révéler le score.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("High"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -759,6 +787,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("Indonesian"),
     "Informative": MessageLookupByLibrary.simpleMessage("Informatif"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Installation de la mise à jour...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("L\'intérêt"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Pile d\'intérêts"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -933,6 +964,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Statistiques des mangas",
     ),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage(
+      "Installation manuelle",
+    ),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Arts martiaux"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Chef-d\'œuvre"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage("Maximum atteint!"),
@@ -1691,6 +1725,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Mise à jour"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Mise à jour disponible",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Cela téléchargera et installera la mise à jour. Continuer?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Mise à jour enregistrée dans",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Mises à jour et annonces",

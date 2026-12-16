@@ -1189,6 +1189,16 @@ class S {
     );
   }
 
+  /// `Clear and reschedule all notifications`
+  String get Clear_and_reschedule_all_notifications {
+    return Intl.message(
+      'Clear and reschedule all notifications',
+      name: 'Clear_and_reschedule_all_notifications',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `User Preferences`
   String get User_Preferences {
     return Intl.message(
@@ -1367,6 +1377,16 @@ class S {
   /// `No Content`
   String get No_Content {
     return Intl.message('No Content', name: 'No_Content', desc: '', args: []);
+  }
+
+  /// `Couldn't load content`
+  String get Error_Loading_Content {
+    return Intl.message(
+      'Couldn\'t load content',
+      name: 'Error_Loading_Content',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Load More`
@@ -5044,6 +5064,26 @@ class S {
     );
   }
 
+  /// `Global Seasonal Filter`
+  String get Global_Seasonal_Filter {
+    return Intl.message(
+      'Global Seasonal Filter',
+      name: 'Global_Seasonal_Filter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apply seasonal filters to all seasons/years`
+  String get Global_Seasonal_Filter_Desc {
+    return Intl.message(
+      'Apply seasonal filters to all seasons/years',
+      name: 'Global_Seasonal_Filter_Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Streaming Platforms`
   String get Streaming_Platforms {
     return Intl.message(
@@ -7654,6 +7694,26 @@ class S {
     );
   }
 
+  /// `Hide Anime/Manga Score`
+  String get Hide_Score {
+    return Intl.message(
+      'Hide Anime/Manga Score',
+      name: 'Hide_Score',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hides scores by default. Tap the eye icon on any card to reveal the score.`
+  String get Hide_Score_Desc {
+    return Intl.message(
+      'Hides scores by default. Tap the eye icon on any card to reveal the score.',
+      name: 'Hide_Score_Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Show Private Review`
   String get Show_Private_Review {
     return Intl.message(
@@ -7732,6 +7792,86 @@ class S {
   /// `Memoir`
   String get Memoir {
     return Intl.message('Memoir', name: 'Memoir', desc: '', args: []);
+  }
+
+  /// `Download & Install`
+  String get Download_Install {
+    return Intl.message(
+      'Download & Install',
+      name: 'Download_Install',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Downloading update...`
+  String get Downloading_update {
+    return Intl.message(
+      'Downloading update...',
+      name: 'Downloading_update',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download complete`
+  String get Download_complete {
+    return Intl.message(
+      'Download complete',
+      name: 'Download_complete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Installing update...`
+  String get Installing_update {
+    return Intl.message(
+      'Installing update...',
+      name: 'Installing_update',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download failed`
+  String get Download_failed {
+    return Intl.message(
+      'Download failed',
+      name: 'Download_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This will download and install the update. Continue?`
+  String get Update_consent {
+    return Intl.message(
+      'This will download and install the update. Continue?',
+      name: 'Update_consent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update saved to`
+  String get Update_saved_to {
+    return Intl.message(
+      'Update saved to',
+      name: 'Update_saved_to',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manual Install`
+  String get Manual_Install {
+    return Intl.message(
+      'Manual Install',
+      name: 'Manual_Install',
+      desc: '',
+      args: [],
+    );
   }
 }
 

@@ -1034,5 +1034,18 @@
     "Love_Status_Quo": "Love Status Quo",
     "Urban_Fantasy": "Urban Fantasy",
     "Villainess": "Villainess",
-    "Memoir": "Memoir"
+    "Memoir": "Memoir",
+    "Download_Install": "\ub2e4\uc6b4\ub85c\ub4dc \ubc0f \uc124\uce58",
+    "Downloading_update": "\uc5c5\ub370\uc774\ud2b8 \ub2e4\uc6b4\ub85c\ub4dc \uc911...",
+    "Download_complete": "\ub2e4\uc6b4\ub85c\ub4dc \uc644\ub8cc",
+    "Installing_update": "\uc5c5\ub370\uc774\ud2b8 \uc124\uce58 \uc911...",
+    "Download_failed": "\ub2e4\uc6b4\ub85c\ub4dc \uc2e4\ud328",
+    "Update_consent": "\uadf8\ub7ec\uba74 \uc5c5\ub370\uc774\ud2b8\uac00 \ub2e4\uc6b4\ub85c\ub4dc\ub418\uc5b4 \uc124\uce58\ub429\ub2c8\ub2e4. \uacc4\uc18d\ud558\ub2e4?",
+    "Update_saved_to": "\uc5c5\ub370\uc774\ud2b8\uac00 \ub2e4\uc74c\uc5d0 \uc800\uc7a5\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "Manual_Install": "\uc218\ub3d9 \uc124\uce58",
+    "Global_Seasonal_Filter": "\uae00\ub85c\ubc8c \uacc4\uc808 \ud544\ud130",
+    "Global_Seasonal_Filter_Desc": "Apply seasonal filters to all seasons/years",
+    "Clear_and_reschedule_all_notifications": "\ubaa8\ub4e0 \uc54c\ub9bc \uc9c0\uc6b0\uae30 \ubc0f \uc77c\uc815 \ubcc0\uacbd",
+    "Hide_Score": "\uc560\ub2c8\uba54\uc774\uc158/\ub9cc\ud654 \uc810\uc218 \uc228\uae30\uae30",
+    "Hide_Score_Desc": "\uae30\ubcf8\uc801\uc73c\ub85c \uc810\uc218\ub97c \uc228\uae41\ub2c8\ub2e4. \uc810\uc218\ub97c \ud655\uc778\ud558\ub824\uba74 \uce74\ub4dc\uc758 \ub208 \uc544\uc774\ucf58\uc744 \ud0ed\ud558\uc138\uc694."
 }

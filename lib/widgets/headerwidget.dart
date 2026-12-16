@@ -25,7 +25,6 @@ class HeaderWidget extends StatelessWidget {
   final EdgeInsets? listPadding;
   final EdgeInsets? itemPadding;
   final EdgeInsets? contentPadding;
-  final ScrollController scrollController = ScrollController();
   final ItemScrollController itemScrollController = ItemScrollController();
   HeaderWidget({
     required this.header,
@@ -168,7 +167,6 @@ class IncludeExcludeWidget extends StatelessWidget {
   final EdgeInsets? listPadding;
   final EdgeInsets? itemPadding;
   final EdgeInsets? contentPadding;
-  final ScrollController scrollController = ScrollController();
   final ItemScrollController itemScrollController = ItemScrollController();
   IncludeExcludeWidget({
     required this.header,

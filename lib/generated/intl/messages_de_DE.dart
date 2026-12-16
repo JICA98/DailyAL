@@ -262,6 +262,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Löschen Sie den gesamten Verlauf",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Löschen Sie alle Benachrichtigungen und planen Sie sie neu",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Schließen"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Vereine"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Kaltherzig"),
@@ -421,6 +425,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Richtungsart"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage(
       "Laden Sie .ics herunter",
+    ),
+    "Download_Install": MessageLookupByLibrary.simpleMessage(
+      "Herunterladen und installieren",
+    ),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Download abgeschlossen",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "Der Download ist fehlgeschlagen",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Update wird heruntergeladen...",
     ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Ziehen Sie das Feld oder verwenden Sie die Pfeiltasten, um das Feld zu verschieben",
@@ -658,6 +674,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("Deutsch"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Ghibli."),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Mädchen lieben"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Globaler Saisonfilter",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Wenden Sie saisonale Filter auf alle Jahreszeiten/Jahre an",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Gut"),
     "Gore": MessageLookupByLibrary.simpleMessage("Blut"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("Gourmet"),
@@ -681,6 +703,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("Hentai"),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Pause"),
     "Hide": MessageLookupByLibrary.simpleMessage("Verstecken"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Anime-/Manga-Score ausblenden",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Versteckt Punktestände standardmäßig. Tippen Sie auf das Augensymbol auf einer beliebigen Karte, um den Punktestand anzuzeigen.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("Hoch"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -733,6 +761,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("Indonesisch"),
     "Informative": MessageLookupByLibrary.simpleMessage("Informativ"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Update wird installiert...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Interesse"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Zinsstapel"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -893,6 +924,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("Manga-Serie."),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("Manga-Statistiken"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka"),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage(
+      "Manuelle Installation",
+    ),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Martial_arts."),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Meisterwerk"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1643,6 +1677,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Aktualisieren"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Update verfügbar",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Dadurch wird das Update heruntergeladen und installiert. Weitermachen?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Update gespeichert unter",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Updates & Ankündigungen.",

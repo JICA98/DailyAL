@@ -250,6 +250,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "Clear_All_Desc": MessageLookupByLibrary.simpleMessage(
       "Hapus semua riwayat",
     ),
+    "Clear_and_reschedule_all_notifications":
+        MessageLookupByLibrary.simpleMessage(
+          "Hapus dan jadwalkan ulang semua notifikasi",
+        ),
     "Close": MessageLookupByLibrary.simpleMessage("Menutup"),
     "Clubs": MessageLookupByLibrary.simpleMessage("Klub"),
     "Cold_hearted": MessageLookupByLibrary.simpleMessage("Berhati dingin"),
@@ -404,6 +408,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Doujunshi": MessageLookupByLibrary.simpleMessage("Cara arah"),
     "Download_ICS": MessageLookupByLibrary.simpleMessage("Unduh .ics"),
+    "Download_Install": MessageLookupByLibrary.simpleMessage("Unduh & Instal"),
+    "Download_complete": MessageLookupByLibrary.simpleMessage(
+      "Pengunduhan selesai",
+    ),
+    "Download_failed": MessageLookupByLibrary.simpleMessage(
+      "Pengunduhan gagal",
+    ),
+    "Downloading_update": MessageLookupByLibrary.simpleMessage(
+      "Mengunduh pembaruan...",
+    ),
     "Drag_the_field": MessageLookupByLibrary.simpleMessage(
       "Seret bidang atau gunakan tombol panah untuk memindahkan bidang",
     ),
@@ -646,6 +660,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "German": MessageLookupByLibrary.simpleMessage("Jerman"),
     "Ghibli": MessageLookupByLibrary.simpleMessage("Ghibli."),
     "Girls_Love": MessageLookupByLibrary.simpleMessage("Girls_Love"),
+    "Global_Seasonal_Filter": MessageLookupByLibrary.simpleMessage(
+      "Filter Musiman Global",
+    ),
+    "Global_Seasonal_Filter_Desc": MessageLookupByLibrary.simpleMessage(
+      "Terapkan filter musiman ke semua musim/tahun",
+    ),
     "Good": MessageLookupByLibrary.simpleMessage("Bagus"),
     "Gore": MessageLookupByLibrary.simpleMessage("Menanduk"),
     "Gourmet": MessageLookupByLibrary.simpleMessage("makanan lezat"),
@@ -669,6 +689,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Hentai": MessageLookupByLibrary.simpleMessage("Hentai."),
     "Hiatus": MessageLookupByLibrary.simpleMessage("Hiatus"),
     "Hide": MessageLookupByLibrary.simpleMessage("Bersembunyi"),
+    "Hide_Score": MessageLookupByLibrary.simpleMessage(
+      "Sembunyikan Skor Anime/Manga",
+    ),
+    "Hide_Score_Desc": MessageLookupByLibrary.simpleMessage(
+      "Menyembunyikan skor secara default. Ketuk ikon mata pada kartu mana saja untuk melihat skornya.",
+    ),
     "High": MessageLookupByLibrary.simpleMessage("Tinggi"),
     "High_Stakes_Game": MessageLookupByLibrary.simpleMessage(
       "High_Stakes_Game",
@@ -721,6 +747,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "Indonesian": MessageLookupByLibrary.simpleMessage("bahasa Indonesia"),
     "Informative": MessageLookupByLibrary.simpleMessage("Informatif"),
+    "Installing_update": MessageLookupByLibrary.simpleMessage(
+      "Menginstal pembaruan...",
+    ),
     "Interest": MessageLookupByLibrary.simpleMessage("Minat"),
     "Interest_Stack": MessageLookupByLibrary.simpleMessage("Tumpukan Bunga"),
     "Interest_Stack_Type_Desc": MessageLookupByLibrary.simpleMessage(
@@ -877,6 +906,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "Manga_Series": MessageLookupByLibrary.simpleMessage("Manga Series."),
     "Manga_Stats": MessageLookupByLibrary.simpleMessage("Statistik Manga"),
     "Mangaka": MessageLookupByLibrary.simpleMessage("Mangaka."),
+    "Manual_Install": MessageLookupByLibrary.simpleMessage("Instalasi Manual"),
     "Martial_Arts": MessageLookupByLibrary.simpleMessage("Seni bela diri"),
     "Masterpiece": MessageLookupByLibrary.simpleMessage("Mahakarya"),
     "Maximum_reached": MessageLookupByLibrary.simpleMessage(
@@ -1609,6 +1639,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "Update": MessageLookupByLibrary.simpleMessage("Memperbarui"),
     "Update_available": MessageLookupByLibrary.simpleMessage(
       "Pembaruan tersedia",
+    ),
+    "Update_consent": MessageLookupByLibrary.simpleMessage(
+      "Ini akan mengunduh dan menginstal pembaruan. Melanjutkan?",
+    ),
+    "Update_saved_to": MessageLookupByLibrary.simpleMessage(
+      "Pembaruan disimpan ke",
     ),
     "Updates_Announcements": MessageLookupByLibrary.simpleMessage(
       "Pembaruan & Pengumuman",
