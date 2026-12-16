@@ -37,6 +37,10 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: 'stable'
+        # Pinned: infinite_scroll_pagination 4.1.0 does not compile on newer
+        # Flutter (3.50 fails with a const evaluation error in FooterTile).
+        # Move together with that package.
+        flutter-version: '3.38.7'
 
     - name: Install Linux dependencies
       run: |
@@ -102,6 +106,10 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: 'stable'
+        # Pinned: infinite_scroll_pagination 4.1.0 does not compile on newer
+        # Flutter (3.50 fails with a const evaluation error in FooterTile).
+        # Move together with that package.
+        flutter-version: '3.38.7'
 
     - name: Enable Windows Desktop
       run: flutter config --enable-windows-desktop
