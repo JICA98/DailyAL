@@ -18,7 +18,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     CacheManager.pref = null;
     FlutterSecureStorage.setMockInitialValues({});
-    dotenv.testLoad(fileInput: 'MAL_CLIENT_ID=test');
+    dotenv.loadFromString(envString: 'MAL_CLIENT_ID=test');
     user = User.fromJson({});
   });
 

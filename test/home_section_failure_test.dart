@@ -21,8 +21,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     CacheManager.pref = await SharedPreferences.getInstance();
     FlutterSecureStorage.setMockInitialValues({});
-    dotenv.testLoad(
-      fileInput: 'MAL_CLIENT_ID=test\nAPP_CONFIG_URL=https://config.test',
+    dotenv.loadFromString(
+      envString: 'MAL_CLIENT_ID=test\nAPP_CONFIG_URL=https://config.test',
     );
     await S.load(const Locale('en'));
     user = User.fromJson({});

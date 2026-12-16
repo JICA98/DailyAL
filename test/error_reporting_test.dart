@@ -13,7 +13,7 @@ void main() {
   test('uncaught async errors are reported and still shown', () async {
     SharedPreferences.setMockInitialValues({});
     user = User.fromJson({});
-    dotenv.testLoad(fileInput: 'APP_CONFIG_URL=https://config.test');
+    dotenv.loadFromString(envString: 'APP_CONFIG_URL=https://config.test');
     PackageInfo.setMockInitialValues(
       appName: 'test',
       packageName: 'test',
