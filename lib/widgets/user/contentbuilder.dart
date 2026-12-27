@@ -224,6 +224,7 @@ class _UserContentBuilderState extends State<UserContentBuilder>
               displayType: _sortFilterDisplay!.displayOption.displayType,
               countChange: widget.countChange,
               customFilterKey: '${_sortFilterDisplay!.filterOutputs.isEmpty}',
+              loadAllPages: _enableSearch,
               enableCustomFilter:
                   _enableSearch && _searchController.text.isNotBlank,
               customFilterBuilder: (items) {
