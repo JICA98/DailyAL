@@ -639,6 +639,7 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
         );
       } else {
         logDal('using whole pagination output');
+        if (input.offset > 0) return [];
         final orderMap = category.equals('anime') ? animeListDefaultOrderMap : mangaListDefaultOrderMap;
         var orderMapContains = orderMap.containsKey(sortFilterDisplay.sort.value);
         List<String> fieldList = getFieldsFromSortFilter(orderMapContains, sortFilterDisplay, category);
@@ -655,6 +656,9 @@ class _UserPageState extends State<UserPage> with TickerProviderStateMixin {
     }
 
     final contentResult = await future;
+    if (input.offset > 0 && contentResult.data == null) {
+      throw Exception('Could not load the list from ${input.offset}');
+    }
     var list = contentResult.data ?? [];
     if (widget.isSelf && !_shouldUseAniList()) {
       UserListCache.updateCache(list, category);

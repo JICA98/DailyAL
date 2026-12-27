@@ -39,19 +39,18 @@ import 'package:line_icons/line_icons.dart';
 import 'package:dailyanimelist/util/responsive_helper.dart';
 
 List<BaseNode> searchBaseNodes(List<BaseNode> base, String text) {
+  final query = text.trim().toLowerCase();
   final filtered = base.where((f) {
     final e = f.content;
     if (e == null) return false;
     bool found = false;
     final title = e.title?.toLowerCase();
     if (title != null && title.isNotBlank) {
-      found = title.contains(text);
+      found = title.contains(query);
       if (!found && e is AnimeDetailed) {
         final en = e.alternateTitles?.en?.toLowerCase();
         final ja = e.alternateTitles?.ja?.toLowerCase();
-        if (en != null && ja != null) {
-          found = en.contains(text) || ja.contains(text);
-        }
+        found = (en?.contains(query) ?? false) || (ja?.contains(query) ?? false);
       }
     }
     return found;

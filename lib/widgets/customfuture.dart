@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dailyanimelist/constant.dart';
 import 'package:dailyanimelist/extensions.dart';
 import 'package:dailyanimelist/generated/l10n.dart';
@@ -155,6 +157,7 @@ class InfinitePagination<T> extends StatefulWidget {
   final bool enableCustomFilter;
   final List<T> Function(List<List<T>> items)? customFilterBuilder;
   final String? customFilterKey;
+  final bool loadAllPages;
   final ValueChanged<int>? countChange;
 
   const InfinitePagination({
@@ -171,6 +174,7 @@ class InfinitePagination<T> extends StatefulWidget {
     this.customFilterBuilder,
     this.countChange,
     this.customFilterKey,
+    this.loadAllPages = false,
   }) : super(key: key);
 
   @override
@@ -186,6 +190,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   /// far. A page shorter than [_pageSize] is the last one.
   int _nextOffset = 0;
   bool _reachedEnd = false;
+  int _refreshCount = 0;
 
   @override
   void initState() {
@@ -206,6 +211,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   }
 
   Future<List<List<T>>> _fetchPage(int offset) async {
+    final refreshCount = _refreshCount;
     final List<T> newItems;
     try {
       newItems = await widget.future(offset);
@@ -216,6 +222,7 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
       // anything else; a failed page shows the error indicator instead.
       throw Exception(error);
     }
+    if (refreshCount != _refreshCount) return [];
     _nextOffset = offset + newItems.length;
     _reachedEnd = newItems.length < _pageSize;
     return transformItems(newItems);
@@ -238,9 +245,22 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   void _afterPageChange() {
     if (!mounted) return;
     setState(() {});
-    if (!widget.enableCustomFilter) {
-      _sendCount();
-    }
+    _sendCount();
+    _loadRemainingPages();
+  }
+
+  bool get _isLoadingRemainingPages =>
+      widget.loadAllPages &&
+      !_reachedEnd &&
+      _pagingController.value.error == null;
+
+  void _loadRemainingPages() {
+    if (!_isLoadingRemainingPages) return;
+    scheduleMicrotask(() {
+      if (mounted && _isLoadingRemainingPages) {
+        _pagingController.fetchNextPage();
+      }
+    });
   }
 
   void _sendCount() {
@@ -260,10 +280,15 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
   void didUpdateWidget(covariant InfinitePagination<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_hasKeyChanged(oldWidget.refKey, widget.refKey)) {
+      _refreshCount++;
       _nextOffset = 0;
       _reachedEnd = false;
       _pagingController.refresh();
+      _loadRemainingPages();
       return;
+    }
+    if (widget.loadAllPages && !oldWidget.loadAllPages) {
+      _loadRemainingPages();
     }
     if (oldWidget.displayType != widget.displayType ||
         oldWidget.gridChildCount != widget.gridChildCount) {
@@ -279,6 +304,24 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
     }
   }
 
+  Widget? _remainingPagesStatus() {
+    if (_isLoadingRemainingPages) return loadingCenterColored;
+    if (widget.loadAllPages && _pagingController.value.error != null) {
+      return Center(
+        child: IconButton(
+          key: const ValueKey('retry_remaining_pages'),
+          tooltip: S.current.Couldnt_connect_network,
+          onPressed: () {
+            _pagingController.fetchNextPage();
+            setState(() {});
+          },
+          icon: const Icon(Icons.refresh),
+        ),
+      );
+    }
+    return null;
+  }
+
   bool _hasKeyChanged(String? oldKey, String? newKey) {
     return oldKey != null && newKey != null && !oldKey.equals(newKey);
   }
@@ -288,13 +331,15 @@ class _InfinitePaginationState<T> extends State<InfinitePagination<T>> {
     if (widget.customFilterBuilder != null && widget.enableCustomFilter) {
       final filtered = transformItems(
           widget.customFilterBuilder!(_pagingController.value.items));
+      final status = _remainingPagesStatus();
       if (filtered.expand((e) => e).isEmpty)
-        return SizedBox.expand(child: showNoContent());
+        return SizedBox.expand(child: status ?? showNoContent());
       return ListView.builder(
-        itemCount: filtered.length,
+        itemCount: filtered.length + (status == null ? 0 : 1),
         controller: _scrollController,
-        itemBuilder: (_, index) =>
-            widget.itemBuilder(_, PageItem(filtered[index]), index),
+        itemBuilder: (_, index) => index == filtered.length
+            ? Padding(padding: const EdgeInsets.all(20), child: status)
+            : widget.itemBuilder(_, PageItem(filtered[index]), index),
       );
     }
     return PagingListener<int, List<T>>(
